@@ -66,7 +66,8 @@ void main() {
       expect(find.text('Network identity'), findsOneWidget);
       expect(find.text('Direct probe watch'), findsOneWidget);
       expect(find.text('Connection stability'), findsOneWidget);
-      expect(find.text('CLEAR'), findsNWidgets(6));
+      expect(find.text('SKIPPED'), findsNWidgets(6));
+      expect(find.text('CLEAR'), findsNothing);
     });
 
     testWidgets('renders limitations link in footer per §3.2.5', (tester) async {
