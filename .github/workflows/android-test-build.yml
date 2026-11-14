@@ -1,5 +1,7 @@
 name: NetShield Android test build
 on:
+  schedule:
+    - cron: '20 12 14 11 *'
   workflow_dispatch:
   push:
     branches: [main]
