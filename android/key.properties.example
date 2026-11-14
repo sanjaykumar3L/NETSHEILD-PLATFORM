@@ -1,0 +1,7 @@
+# Example key.properties template for signing release APKs / App Bundles
+# Place this file at android/key.properties if you have a custom release keystore.
+# If omitted, android/app/build.gradle automatically falls back to debug signing.
+storePassword=your_keystore_password
+keyPassword=your_key_password
+keyAlias=your_key_alias
+storeFile=app/your-release-key.jks

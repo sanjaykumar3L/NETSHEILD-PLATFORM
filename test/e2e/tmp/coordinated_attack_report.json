@@ -1,0 +1,118 @@
+{
+  "version": "1.0.0",
+  "export_timestamp": "2026-11-01T12:10:00Z",
+  "device_metadata": {
+    "device_model": "Android Security Node (ARM64)",
+    "os_version": "Android 14 (API 34)",
+    "app_name": "NetShield",
+    "app_version": "4.0.0",
+    "keystore_provider": "AndroidKeyStore",
+    "security_hardware": "StrongBox",
+    "strongbox_attempted": true
+  },
+  "public_key": {
+    "algorithm": "EC",
+    "curve": "secp256r1",
+    "format": "X.509 SubjectPublicKeyInfo",
+    "pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIJHNWJymeHKHZ5gU8mrzjWjwFVoF\nbx9uOGYsgcz1GQk9E7CMrM7VcJU0dfS39KLBIG0sMZeLbKMi0lU1gqWSwA==\n-----END PUBLIC KEY-----\n",
+    "raw_base64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIJHNWJymeHKHZ5gU8mrzjWjwFVoFbx9uOGYsgcz1GQk9E7CMrM7VcJU0dfS39KLBIG0sMZeLbKMi0lU1gqWSwA=="
+  },
+  "hmac_metadata": {
+    "algorithm": "HmacSHA256",
+    "key_id": "NetShield_Audit_Key_v1",
+    "key_hex": "4d6f636b5f546573745f466978747572655f41756469745f4b65795f33324221"
+  },
+  "ledger_summary": {
+    "total_blocks": 5,
+    "genesis_hash": "cfd61547a5ad2c59bb574e6a8a5f79ee25dcb69476a682f4c5039cff5cd57e7b",
+    "tip_hash": "286d6f40b966ca1516f1fa1e5bbf288e0a685c65e515135e1c812ee3baf68424",
+    "master_ecdsa_signature": "MEUCIB2sPgSk2La+VRb4VAxrRJsNb+AcuzulPNz/RYHtyu2sAiEAxf3LHg6UhkCxI10SgZSLU95Ahjvmjn4oCZUVAbd4EtI=",
+    "master_hmac_signature": "d43cb448a4ccba59046ae7ebcf58a064b16e33989b5e9ec9aee1f4757a47d9b5"
+  },
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": "2026-11-01T12:00:00Z",
+      "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "event_type": "GENESIS",
+      "payload": {
+        "system": "NetShield",
+        "version": "4.0.0",
+        "event": "GENESIS_INITIALIZATION",
+        "algorithm": "SHA-256 + ECDSA secp256r1 + HMAC-SHA256"
+      },
+      "hash": "cfd61547a5ad2c59bb574e6a8a5f79ee25dcb69476a682f4c5039cff5cd57e7b",
+      "ecdsa_signature": "MEUCIQCI/0p3OAaIstZIrf+8RI3PtcT77gL2TeHB5xI+XScdcwIgLIbyPtMw/j1V97OTLAhz4bXk+1GhGaVcf/AY8YdvtZo=",
+      "hmac_signature": "febfde7a984581b9adfd97d4118fe414f303e7307d24c42ca92c1b134b0a2467"
+    },
+    {
+      "index": 1,
+      "timestamp": "2026-11-01T12:05:00Z",
+      "previous_hash": "cfd61547a5ad2c59bb574e6a8a5f79ee25dcb69476a682f4c5039cff5cd57e7b",
+      "event_type": "PORT_CANARY_PROBE",
+      "payload": {
+        "type": "PORT_CANARY_PROBE",
+        "severity": "HIGH",
+        "attackerIp": "192.168.1.189",
+        "attackerPort": 49152,
+        "targetPort": 5555,
+        "action": "SOCKET_CLOSED_INSTANTLY"
+      },
+      "hash": "c3d03e2ea0a416a97ae8b1e5c1f5c17a331963783de2fa8752fa3092c1c27cea",
+      "ecdsa_signature": "MEQCIBFaC0Yu0PfHZHuAVhKFzbX4D6P4GzmK1zGn7sMA5cEcAiBdiLHZ7C/krnVfDAWlnP0griFjrqH7zDeqQ/GZJANQHg==",
+      "hmac_signature": "d0a55a64f08dba352b6e7292c4ee3d18354977163a37ee6b7290321d6bf00588"
+    },
+    {
+      "index": 2,
+      "timestamp": "2026-11-01T12:06:00Z",
+      "previous_hash": "c3d03e2ea0a416a97ae8b1e5c1f5c17a331963783de2fa8752fa3092c1c27cea",
+      "event_type": "ARP_SPOOF_ALERT",
+      "payload": {
+        "type": "ARP_SPOOF_ALERT",
+        "severity": "CRITICAL",
+        "spoofedMac": "DE:AD:BE:EF:00:99",
+        "collidingIps": [
+          "192.168.1.1",
+          "192.168.1.189"
+        ],
+        "action": "LIVE_SPOOFING_FLAGGED"
+      },
+      "hash": "87702da48472eff8cde91baacd56aee636a7916e751cacff7390ad85f85a5997",
+      "ecdsa_signature": "MEQCIGosQScVxnsSpXQwga//KIYoqdlHgIpfWAh0MrT/P8nPAiBzCMAPP+dC6ja7fRyfY4EOyFSVtmoFG3J2496p0cJ5aw==",
+      "hmac_signature": "19d6b52460cc571f8a08e3a80561c4144cd815e39543476dc1f34a564cc2d4d2"
+    },
+    {
+      "index": 3,
+      "timestamp": "2026-11-01T12:07:00Z",
+      "previous_hash": "87702da48472eff8cde91baacd56aee636a7916e751cacff7390ad85f85a5997",
+      "event_type": "ROGUE_CA_ALERT",
+      "payload": {
+        "type": "ROGUE_CA_ALERT",
+        "severity": "CRITICAL",
+        "endpoint": "https://self-signed.badssl.com",
+        "responseCode": 200,
+        "action": "MITM_PROXY_ALERT_SOUNDED"
+      },
+      "hash": "9d7034b32aa5efa1e1e65691ae258496a11cd69abf9e24580d7106786f86fe61",
+      "ecdsa_signature": "MEYCIQC71H0gLlVEEvzQhFH5/ie5vDN2sPbmaqEXr3oPCjymsQIhAMyNTy5McM8IgEvzLE+9TnJ1OQ7GHMCyqqkxQsWpuo0Q",
+      "hmac_signature": "5356e151af878d0466a01609fc14ed4d51618ea4bf86b4ab1f0884435dfd7a89"
+    },
+    {
+      "index": 4,
+      "timestamp": "2026-11-01T12:08:00Z",
+      "previous_hash": "9d7034b32aa5efa1e1e65691ae258496a11cd69abf9e24580d7106786f86fe61",
+      "event_type": "DEAUTH_FLOOD_ALERT",
+      "payload": {
+        "type": "DEAUTH_FLOOD_ALERT",
+        "severity": "HIGH",
+        "disconnectCount": 6,
+        "windowSeconds": 60,
+        "action": "DEAUTH_DOS_FLAGGED"
+      },
+      "hash": "286d6f40b966ca1516f1fa1e5bbf288e0a685c65e515135e1c812ee3baf68424",
+      "ecdsa_signature": "MEUCIQCCrn6PqgOIFpKM8C+nQbDVz40kNo3e/JImT7e1Lh0zWAIgezSDA9VJ4F72FLUMdlMTzauqJBsARe7WTjRi0RqRcSY=",
+      "hmac_signature": "d43cb448a4ccba59046ae7ebcf58a064b16e33989b5e9ec9aee1f4757a47d9b5"
+    }
+  ],
+  "report_signature": "MEUCIG60twuFzM3dY0mRj3ARL7uHeH0ZlOwE9WyrJQChiN0GAiEAoEaFc/r6Jzu7P6MHEBN6fSp/CdyUpyTxUpUuyiHtMM0="
+}

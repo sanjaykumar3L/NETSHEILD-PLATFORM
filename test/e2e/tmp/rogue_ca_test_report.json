@@ -1,0 +1,65 @@
+{
+  "version": "1.0.0",
+  "export_timestamp": "2026-11-01T12:10:00Z",
+  "device_metadata": {
+    "device_model": "Android Security Node (ARM64)",
+    "os_version": "Android 14 (API 34)",
+    "app_name": "NetShield",
+    "app_version": "2.0.0",
+    "keystore_provider": "AndroidKeyStore",
+    "security_hardware": "StrongBox / Hardware Enclave"
+  },
+  "public_key": {
+    "algorithm": "EC",
+    "curve": "secp256r1",
+    "format": "X.509 SubjectPublicKeyInfo",
+    "pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBKDKayzvnmsfVkXT632d2QVU6uaF\nPCTPFRb+ImhzGARb58bJxxYI2rJ2AomzmhZ9WCE+PhBBD4M46hHFbkSwag==\n-----END PUBLIC KEY-----\n",
+    "raw_base64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBKDKayzvnmsfVkXT632d2QVU6uaFPCTPFRb+ImhzGARb58bJxxYI2rJ2AomzmhZ9WCE+PhBBD4M46hHFbkSwag=="
+  },
+  "hmac_metadata": {
+    "algorithm": "HmacSHA256",
+    "key_id": "NetShield_Audit_Key_v1",
+    "key_hex": "4e6574536869656c645f41756469745f496e746567726974795f4b65795f3230"
+  },
+  "ledger_summary": {
+    "total_blocks": 2,
+    "genesis_hash": "8e85de9b3614deddfc89af9b2893690b339c0012f3345d0c52d98edb0ec48f2b",
+    "tip_hash": "b0ca0c421875621a03bfe0626715721fb61446f66e9f2754ca971c32ba1fc8a6",
+    "master_ecdsa_signature": "MEQCIDBidxWIXVVfY43b2VKE6q4OLTlUrZdFmldRR+OTcuJhAiB0+kTVMkZlYzx2CvINAcmxdBob7dY62+Ayma2jdWzSrQ==",
+    "master_hmac_signature": "9a43b5a3420dfa904d7355cd5e380b3a4e32c43161526a87630db0f5336a9857"
+  },
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": "2026-11-01T12:00:00Z",
+      "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "event_type": "GENESIS",
+      "payload": {
+        "system": "NetShield",
+        "version": "2.0.0",
+        "event": "GENESIS_INITIALIZATION",
+        "algorithm": "SHA-256 + ECDSA secp256r1 + HMAC-SHA256"
+      },
+      "hash": "8e85de9b3614deddfc89af9b2893690b339c0012f3345d0c52d98edb0ec48f2b",
+      "ecdsa_signature": "MEUCIH+T886quID9lzRbVOzxc0ci1BlGCicJFna7BHVehXP0AiEAoykdIxiW/a1DDV+uVHmmg0ClbtRZsxuL9NLfO3aSEN0=",
+      "hmac_signature": "fd27ffc6e8cb1b330dd89f13cd93737991dd4a36c81b712202a0111127e5fc8b"
+    },
+    {
+      "index": 1,
+      "timestamp": "2026-11-01T12:05:00Z",
+      "previous_hash": "8e85de9b3614deddfc89af9b2893690b339c0012f3345d0c52d98edb0ec48f2b",
+      "event_type": "ROGUE_CA_ALERT",
+      "payload": {
+        "type": "ROGUE_CA_ALERT",
+        "severity": "CRITICAL",
+        "endpoint": "https://self-signed.badssl.com",
+        "responseCode": 200,
+        "issuer": "CN=PortSwigger CA, OU=PortSwigger, O=PortSwigger, C=US",
+        "action": "MITM_PROXY_ALERT_SOUNDED"
+      },
+      "hash": "b0ca0c421875621a03bfe0626715721fb61446f66e9f2754ca971c32ba1fc8a6",
+      "ecdsa_signature": "MEQCIDNzVyjAMLvkmf6QimF0kIG8J1xcKnmHdkyYKSSxQfUUAiAK7h1mPUc0O6JSaoPm7rhhsQgYgMcYllsiBy/E+xuXFw==",
+      "hmac_signature": "9a43b5a3420dfa904d7355cd5e380b3a4e32c43161526a87630db0f5336a9857"
+    }
+  ]
+}

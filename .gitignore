@@ -1,0 +1,9 @@
+build/
+.dart_tool/
+.gradle/
+*.apk
+*.idsig
+__pycache__/
+*.pyc
+.backup_baseline/
+.agents/

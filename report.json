@@ -1,0 +1,107 @@
+{
+  "version": "1.0.0",
+  "export_timestamp": "2026-11-01T12:10:00Z",
+  "device_metadata": {
+    "device_model": "Android Security Node (ARM64)",
+    "os_version": "Android 14 (API 34)",
+    "app_name": "NetShield",
+    "app_version": "4.0.0",
+    "keystore_provider": "AndroidKeyStore",
+    "security_hardware": "StrongBox",
+    "strongbox_attempted": true
+  },
+  "public_key": {
+    "algorithm": "EC",
+    "curve": "secp256r1",
+    "format": "X.509 SubjectPublicKeyInfo",
+    "pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEGH53QIfJWCdmo1YVTSijfpfzmSu\ncTBASGaaQ49wi8MTSOFJy8N3eY90HHv4owMG4IF4MpYVdhc7nFnrhqgQfg==\n-----END PUBLIC KEY-----\n",
+    "raw_base64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEGH53QIfJWCdmo1YVTSijfpfzmSucTBASGaaQ49wi8MTSOFJy8N3eY90HHv4owMG4IF4MpYVdhc7nFnrhqgQfg=="
+  },
+  "ledger_summary": {
+    "total_blocks": 5,
+    "genesis_hash": "ee4c7dad2e67c9cfabd06cac659c8de87948b2df594f2e4b62441c00c27d6aab",
+    "tip_hash": "8deab5e20d8e52f4bea7fe71abca6fea7124bb3cdb3b959f76be8a24ce1fccd5",
+    "master_ecdsa_signature": "MEYCIQCtwqJKEbScEPkRQ8+CUJ8DW3NB6wECtcjv96huARihsQIhAML10zUIJAO+GxSOCzeBbQ+qL7a/tDDwkibH18uZ1Qqh"
+  },
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": "2026-11-01T12:00:00Z",
+      "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "event_type": "GENESIS",
+      "payload": {
+        "system": "NetShield",
+        "version": "4.0.0",
+        "event": "GENESIS_INITIALIZATION",
+        "algorithm": "SHA-256 + ECDSA secp256r1"
+      },
+      "hash": "ee4c7dad2e67c9cfabd06cac659c8de87948b2df594f2e4b62441c00c27d6aab",
+      "ecdsa_signature": "MEUCIQDVIE88zf0cmgULbqCL9XhVZ0PQ1yM/fpBpgkmWn7oZzAIgf2JAp9ZnCN391gP6hnbQM+xlxXFmhxwXb4t2VDYwCTU="
+    },
+    {
+      "index": 1,
+      "timestamp": "2026-11-01T12:05:00Z",
+      "previous_hash": "ee4c7dad2e67c9cfabd06cac659c8de87948b2df594f2e4b62441c00c27d6aab",
+      "event_type": "PORT_CANARY_PROBE",
+      "payload": {
+        "type": "PORT_CANARY_PROBE",
+        "severity": "HIGH",
+        "attackerIp": "192.168.1.189",
+        "attackerPort": 49152,
+        "targetPort": 5555,
+        "action": "SOCKET_CLOSED_INSTANTLY"
+      },
+      "hash": "5079f98f837f25c0db08e6ea479b9dbed88b93ac3bc0e950a798312fb98ba14f",
+      "ecdsa_signature": "MEUCIDs1SZCfls0JQEQkylRHfH6ne23tGarQp0Pc7ER+aSMbAiEAh/4IVl1VeG//SYmYLOA6Z0XDbiAEOFHnO8ZO1HqCSeA="
+    },
+    {
+      "index": 2,
+      "timestamp": "2026-11-01T12:06:00Z",
+      "previous_hash": "5079f98f837f25c0db08e6ea479b9dbed88b93ac3bc0e950a798312fb98ba14f",
+      "event_type": "ARP_SPOOF_ALERT",
+      "payload": {
+        "type": "ARP_SPOOF_ALERT",
+        "severity": "CRITICAL",
+        "spoofedMac": "DE:AD:BE:EF:00:99",
+        "collidingIps": [
+          "192.168.1.1",
+          "192.168.1.189"
+        ],
+        "action": "LIVE_SPOOFING_FLAGGED"
+      },
+      "hash": "96e867839e889ea26aeabe61058fadb7e4044eca61de9d5a5159daa1bfcf4d72",
+      "ecdsa_signature": "MEQCIBsqzeqsYQvdqMWK7VZcNhZ36PVBXBn8Gx6WwcdvGFAuAiASM1CSff4vLgint7orScQSFvGbvw1dvhqQ6dvCrV+e3g=="
+    },
+    {
+      "index": 3,
+      "timestamp": "2026-11-01T12:07:00Z",
+      "previous_hash": "96e867839e889ea26aeabe61058fadb7e4044eca61de9d5a5159daa1bfcf4d72",
+      "event_type": "ROGUE_CA_ALERT",
+      "payload": {
+        "type": "ROGUE_CA_ALERT",
+        "severity": "CRITICAL",
+        "endpoint": "https://self-signed.badssl.com",
+        "responseCode": 200,
+        "action": "MITM_PROXY_ALERT_SOUNDED"
+      },
+      "hash": "cf929494a3594533930fb42fb0d106d0b5af8fe1fb3a5d9f0cd5ada58f91ec9b",
+      "ecdsa_signature": "MEQCIESwEaioWN0V1wJO6ajYF1XV49KXk+f+lnYVgEm6dYSOAiAaBEdib0kTRq/VJgsauh5vXxbf65QNgxJqkviGF8IR/w=="
+    },
+    {
+      "index": 4,
+      "timestamp": "2026-11-01T12:08:00Z",
+      "previous_hash": "cf929494a3594533930fb42fb0d106d0b5af8fe1fb3a5d9f0cd5ada58f91ec9b",
+      "event_type": "DEAUTH_FLOOD_ALERT",
+      "payload": {
+        "type": "DEAUTH_FLOOD_ALERT",
+        "severity": "HIGH",
+        "disconnectCount": 6,
+        "windowSeconds": 60,
+        "action": "DEAUTH_DOS_FLAGGED"
+      },
+      "hash": "8deab5e20d8e52f4bea7fe71abca6fea7124bb3cdb3b959f76be8a24ce1fccd5",
+      "ecdsa_signature": "MEYCIQDHtzYrrn28KzuFogcOLbgS1TW4OG4FQsDZdFdcM1kBWQIhAJ+IfeBYRFBGyRHRFEzDPHHON7TC/bBuSgqvTPSYeGrr"
+    }
+  ],
+  "report_signature": "MEYCIQCgWwLSV3Uv076ss9loPw/RaXz2KcZgf8qcB0Pr8RUz0gIhAJPSnP3PqUYeafQ1YDF3c/ZLl+6vskLEjD8RdyHtMJkT"
+}

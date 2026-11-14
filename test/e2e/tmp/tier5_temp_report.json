@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "export_timestamp": "2026-11-01T12:30:00Z",
+  "device_metadata": {
+    "device_model": "Adversarial Test Target",
+    "os_version": "Android 14 (API 34)",
+    "security_hardware": "StrongBox / Hardware KeyStore",
+    "app_name": "NetShield",
+    "app_version": "2.0.0"
+  },
+  "public_key": {
+    "algorithm": "EC",
+    "curve": "secp384r1",
+    "format": "X.509 SubjectPublicKeyInfo",
+    "pem": "-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWGmbcEfUWMZcg9/4alik5Qzms3h77ABL\nXwRx0Upu3uCFzhc+QA/0Ue5U9MiSbDO0dTrGUZgf6se6552kgOtlqrer25S4kDFp\nk9T8Xllr3DoukpR8nIVZ32tEYOYGnK6H\n-----END PUBLIC KEY-----\n",
+    "raw_base64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEPMnqgPkiNc69DphGs5jdWpA5LT6x4L5w2ZZSGHc90d0DsBlL5nFxI9AIZIYcG+g2JDz88KrHJrX/OR+qad4XfA=="
+  },
+  "hmac_metadata": {
+    "algorithm": "HmacSHA256",
+    "key_id": "NetShield_Audit_Key_v1",
+    "key_hex": "4d6f636b5f546573745f466978747572655f41756469745f4b65795f33324221"
+  },
+  "ledger_summary": {
+    "total_blocks": 3,
+    "genesis_hash": "0e4cf1aeff094c55bc4411b6f00640c50f2a4c8d07d2d0492b217dc2a971062d",
+    "tip_hash": "1bcfc6dc45d7f8a5ed13f2e4350fa81f018c49d59afe6d032dd2b6569d43f4a4",
+    "master_ecdsa_signature": "MEUCIGKfLim4yr245j1k6CbbjQYH1Vs+nRzeqlCoGLhhVaPNAiEA5yLEEpoOe++DxNHEnt2CL9DpyWqmWnlMwDChVMYnAu4=",
+    "master_hmac_signature": "732fb156db5121eb2abd5a0fce192cb21849d9d7360c50c8412afe6102f42bdb"
+  },
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": "2026-11-01T12:00:00Z",
+      "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "event_type": "GENESIS",
+      "payload": {
+        "app": "NetShield",
+        "event": "GENESIS_INITIALIZATION",
+        "version": "2.0.0"
+      },
+      "hash": "0e4cf1aeff094c55bc4411b6f00640c50f2a4c8d07d2d0492b217dc2a971062d",
+      "ecdsa_signature": "MEUCIQD7mt/psvXyL4Oz/U6QHmHhgdjiDDZ+R55d1KKd/1RSPAIgOa19DjCriy+bVh35piG4IKkLdnNguq+Y0PaynXJwPT8=",
+      "hmac_signature": "6f5c5fd8481102590c091e351f17fe0cef2039712e1c43871959276ccd459447"
+    },
+    {
+      "index": 1,
+      "timestamp": "2026-11-01T12:01:00Z",
+      "previous_hash": "0e4cf1aeff094c55bc4411b6f00640c50f2a4c8d07d2d0492b217dc2a971062d",
+      "event_type": "PORT_CANARY_PROBE",
+      "payload": {
+        "attackerIp": "192.168.1.180",
+        "targetPort": 5555
+      },
+      "hash": "e05c57f1717183784fdc0e1c2f6f77130c0bf51e5aab76369f5e8bc5b89d2404",
+      "ecdsa_signature": "MEYCIQC8iAwUFGaxg/z0uCynJa3KsdoKiiSOqwq+4UXmOvylPQIhAP1Apzly980xmRH69t0GbvZr0quvh3nkz4f8aaKCBrGw",
+      "hmac_signature": "98e056039f565d29d833e3ed0e6baa220e582d22c5cf4b09c15a2fcdb492779e"
+    },
+    {
+      "index": 2,
+      "timestamp": "2026-11-01T12:02:00Z",
+      "previous_hash": "e05c57f1717183784fdc0e1c2f6f77130c0bf51e5aab76369f5e8bc5b89d2404",
+      "event_type": "ARP_SPOOF_DETECTED",
+      "payload": {
+        "spoofedMac": "00:11:22:33:44:55",
+        "collidingIps": [
+          "192.168.1.1",
+          "192.168.1.50"
+        ]
+      },
+      "hash": "1bcfc6dc45d7f8a5ed13f2e4350fa81f018c49d59afe6d032dd2b6569d43f4a4",
+      "ecdsa_signature": "MEQCIC7WESdChPKQKEzdZFergk6DAXGHgMWrJsYmueA/jVOZAiAvgID36kkeEKC4Mwm2UFbtMjXDm+0kUXE0tDLwlR8NFg==",
+      "hmac_signature": "732fb156db5121eb2abd5a0fce192cb21849d9d7360c50c8412afe6102f42bdb"
+    }
+  ]
+}

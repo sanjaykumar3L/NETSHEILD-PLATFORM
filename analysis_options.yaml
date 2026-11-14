@@ -1,0 +1,14 @@
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    avoid_print: false # Permitted for CLI diagnostic logs and tests
+    always_declare_return_types: true
+    prefer_final_fields: true
+    unnecessary_nullable_for_final_variable_declarations: true

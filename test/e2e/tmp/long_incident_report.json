@@ -1,0 +1,316 @@
+{
+  "version": "1.0.0",
+  "export_timestamp": "2026-11-01T12:15:00Z",
+  "device_metadata": {
+    "device_model": "Pixel 8 Pro (ARM64)",
+    "os_version": "Android 14 (API 34)",
+    "security_hardware": "StrongBox",
+    "strongbox_attempted": true,
+    "app_name": "NetShield",
+    "app_version": "4.0.0",
+    "keystore_provider": "AndroidKeyStore"
+  },
+  "public_key": {
+    "algorithm": "EC",
+    "curve": "secp256r1",
+    "format": "X.509 SubjectPublicKeyInfo",
+    "pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbqwbA+EBjLYlQpbiWS2vq7xRNoY1\nAk3Vl2qg9SUeGDindsIrw5P+5kArGJwk644+0N/ae/u3H02bynZY8KffYg==\n-----END PUBLIC KEY-----\n",
+    "raw_base64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbqwbA+EBjLYlQpbiWS2vq7xRNoY1Ak3Vl2qg9SUeGDindsIrw5P+5kArGJwk644+0N/ae/u3H02bynZY8KffYg=="
+  },
+  "hmac_metadata": {
+    "algorithm": "HmacSHA256",
+    "key_id": "NetShield_Audit_Key_v1",
+    "key_hex": "4d6f636b5f546573745f466978747572655f41756469745f4b65795f33324221"
+  },
+  "ledger_summary": {
+    "total_blocks": 20,
+    "genesis_hash": "8e2f7b565300c80d3b5288711589761b1f37e2cb65007c404af4775a84eb8b3a",
+    "tip_hash": "4149c41874f659aa1d010ef927b095986b57e2b011605a4a41b9186276c2efdf",
+    "master_ecdsa_signature": "MEYCIQDkCmwr5mEn3k7aIVPj4veCntMOAyOrmUveIUQiTBI7wQIhAIVN7iB9RLcgpFodtK0kYPq86iKTRG91dzwXbUHupprC",
+    "master_hmac_signature": "c0fda6e7d3d42d1fdda495b7ebb7844b904b9e2eaff6db19d9eb715f95278972"
+  },
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": "2026-11-01T12:00:00Z",
+      "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "event_type": "GENESIS",
+      "payload": {
+        "app": "NetShield",
+        "event": "GENESIS_INITIALIZATION",
+        "version": "4.0.0"
+      },
+      "hash": "8e2f7b565300c80d3b5288711589761b1f37e2cb65007c404af4775a84eb8b3a",
+      "ecdsa_signature": "MEUCIQDtVG0iPnKgjR1KlBXkAFJ3brWSjrvCCbsqSY/uAIZUQAIgX4xd3YH7XnkFutmJWEXRSSoac9ejqn9SnioIYhsT0C8=",
+      "hmac_signature": "53414b10b6a2c3e17225060f94d40e8d3ef8e730a6cd0ac66c5b1808f7d9d5fd"
+    },
+    {
+      "index": 1,
+      "timestamp": "2026-11-01T12:01:00Z",
+      "previous_hash": "8e2f7b565300c80d3b5288711589761b1f37e2cb65007c404af4775a84eb8b3a",
+      "event_type": "PORT_CANARY_PROBE",
+      "payload": {
+        "attackerIp": "192.168.1.180",
+        "targetPort": 5555,
+        "action": "CLOSED"
+      },
+      "hash": "cf8b33d05ce2e9a456748fe137234835bafadf2e0074d663ffdd55d3d7e14244",
+      "ecdsa_signature": "MEYCIQDroIb8C/qfuPBOVU9NyH8o78hkA0Y5IejUbedvyqn0ZQIhAN9cYd8Azm8pOIaKLJXwA0nRsTlNUtz/cbvMY4EYvfn+",
+      "hmac_signature": "c9b980fe5414bbb074cdc5d4ae3ebca87ad0b5d4c75d904b17661c120a5806f9"
+    },
+    {
+      "index": 2,
+      "timestamp": "2026-11-01T12:02:00Z",
+      "previous_hash": "cf8b33d05ce2e9a456748fe137234835bafadf2e0074d663ffdd55d3d7e14244",
+      "event_type": "ARP_SPOOF_DETECTED",
+      "payload": {
+        "spoofedMac": "00:11:22:33:44:55",
+        "collidingIps": [
+          "192.168.1.1",
+          "192.168.1.180"
+        ]
+      },
+      "hash": "d91bf0fb212fdcb0eea3e70ad43fb7dd3370686792fc01dc0b262f95c17dd382",
+      "ecdsa_signature": "MEUCIQC2dl6rQ9YOal484bWNO8uDC5LcvrmNyhwWgKb2f/hG+QIgJasusA6jVKha+DJtjleCGG2K/kHbEDFJ3fYhr/UUqqU=",
+      "hmac_signature": "a6e03352fdc12dd614f467f7b4c4288beca1ed6f78d54c5115ac2275493b714f"
+    },
+    {
+      "index": 3,
+      "timestamp": "2026-11-01T12:03:00Z",
+      "previous_hash": "d91bf0fb212fdcb0eea3e70ad43fb7dd3370686792fc01dc0b262f95c17dd382",
+      "event_type": "BADSSL_MITM_PROBE",
+      "payload": {
+        "endpoint": "https://self-signed.badssl.com",
+        "isSecure": true
+      },
+      "hash": "92c64c56a7158392a29c566f7b566a9145803351a222be5062874d4227e52371",
+      "ecdsa_signature": "MEQCICi13aPIBqVVk7LqBQWwFdQlUcwOWIGCghIVuHyL9ATkAiA2eEAgLn68nclAZ9WdJ2jZbfsM2cbMeiFar1rObPCvvA==",
+      "hmac_signature": "d1bd3bbbd2e5c52a18f1580f44012faca4042d6a31ebe8398fba496a715ca75c"
+    },
+    {
+      "index": 4,
+      "timestamp": "2026-11-01T12:04:00Z",
+      "previous_hash": "92c64c56a7158392a29c566f7b566a9145803351a222be5062874d4227e52371",
+      "event_type": "DEAUTH_FLOOD_DETECTED",
+      "payload": {
+        "disconnectCount": 4,
+        "windowSeconds": 60
+      },
+      "hash": "d56b5d5cb454b161893d0e87d92387c714dd71792dc32a2b024814a88844f77e",
+      "ecdsa_signature": "MEYCIQDptb/99rD9l4/RndcZwhHguPU2bH0E4TBsFdSq+DV3VwIhAPJYmldXH8kn/yHwyPTBpIZoYQiGZ0BujBRmNHTVDYDM",
+      "hmac_signature": "625fb790bb4b9141b82cbe41346234e072a9b1020ae51fd7c5f6bbf593705479"
+    },
+    {
+      "index": 5,
+      "timestamp": "2026-11-01T12:05:00Z",
+      "previous_hash": "d56b5d5cb454b161893d0e87d92387c714dd71792dc32a2b024814a88844f77e",
+      "event_type": "PORT_CANARY_PROBE",
+      "payload": {
+        "attackerIp": "192.168.1.180",
+        "targetPort": 5555,
+        "action": "CLOSED"
+      },
+      "hash": "56b6f70809dd7e375e8a9b44e0b3f3dda7f56c52b121fd0972ef9e5774637447",
+      "ecdsa_signature": "MEUCICqGNQ47a02y5O3u/1+yQc9HfOTMX9o9K3lKGpSFGWAHAiEAkLqPzvdV/GAp4Rd8gc5O1fRBDC0UYeygO8t4WrnX78c=",
+      "hmac_signature": "22656c1f3d713828baf1e396698f0ea6e44849db949eaa8f9394e6db9d26cac3"
+    },
+    {
+      "index": 6,
+      "timestamp": "2026-11-01T12:06:00Z",
+      "previous_hash": "56b6f70809dd7e375e8a9b44e0b3f3dda7f56c52b121fd0972ef9e5774637447",
+      "event_type": "ARP_SPOOF_DETECTED",
+      "payload": {
+        "spoofedMac": "00:11:22:33:44:55",
+        "collidingIps": [
+          "192.168.1.1",
+          "192.168.1.180"
+        ]
+      },
+      "hash": "f975cdfa6b082f8e0aaa68e7642e524ec66a5993f4c330a534964706aa532ed1",
+      "ecdsa_signature": "MEYCIQDSRYNFW66KKIdZz8VuWYY5qnlv1BXuWdjTs3kipLhr/AIhAM+q9VbSQbGavfLFx7EjK+8lPXo1GxlTTJOC20gY0Lz5",
+      "hmac_signature": "b69076da84b03209dd3d3713937c76b2b467b0a617344fcc3fbd7ad13e98ef53"
+    },
+    {
+      "index": 7,
+      "timestamp": "2026-11-01T12:07:00Z",
+      "previous_hash": "f975cdfa6b082f8e0aaa68e7642e524ec66a5993f4c330a534964706aa532ed1",
+      "event_type": "BADSSL_MITM_PROBE",
+      "payload": {
+        "endpoint": "https://self-signed.badssl.com",
+        "isSecure": true
+      },
+      "hash": "6c6c9e0d300619e489eb084c7c9b47ada1df14d38f0c36f2c2a2efd16c0c046f",
+      "ecdsa_signature": "MEQCIDTFyy3IA8WMaxvDMMzuhKSXh6Gsy9E8jBuvCqSXUg8RAiBxrXsjP3l7Hly5tquN6SG7qLJcSyFGQ/Mhf6OK4R3dhg==",
+      "hmac_signature": "85755206f74746ee842e9b4cd0412d0706486fd60016f7c87f71a063237e8623"
+    },
+    {
+      "index": 8,
+      "timestamp": "2026-11-01T12:08:00Z",
+      "previous_hash": "6c6c9e0d300619e489eb084c7c9b47ada1df14d38f0c36f2c2a2efd16c0c046f",
+      "event_type": "DEAUTH_FLOOD_DETECTED",
+      "payload": {
+        "disconnectCount": 4,
+        "windowSeconds": 60
+      },
+      "hash": "a75fd9505ab1cfc0a33a8257ec2d75f0602453f59f5583ee50e0703c85fd7897",
+      "ecdsa_signature": "MEUCIC4xEcApnLQkvlM5EOvy6GGtlX709lIC8CciGDpQ1TuQAiEAxVXXSjD0dBQUtCQBnBkphUHUwvqo2vgo7ueFvuvFIJs=",
+      "hmac_signature": "7eff03da8a42522591037899314d47a1d060cbf5cb0d4c802466a155440bfee5"
+    },
+    {
+      "index": 9,
+      "timestamp": "2026-11-01T12:09:00Z",
+      "previous_hash": "a75fd9505ab1cfc0a33a8257ec2d75f0602453f59f5583ee50e0703c85fd7897",
+      "event_type": "PORT_CANARY_PROBE",
+      "payload": {
+        "attackerIp": "192.168.1.180",
+        "targetPort": 5555,
+        "action": "CLOSED"
+      },
+      "hash": "558abe25807cbb3e299bf8606d3a04d104e674819e25bf9cf028e3bf3788855e",
+      "ecdsa_signature": "MEUCIB3Eynei0vwp35VqGkETcQUEjXi7ihbJ8sW/Pz1ru+BqAiEAt1KgT2TytNpxQ9mjC0p2PITnUeAztEoWN3khZ4rxDic=",
+      "hmac_signature": "0f43ae790c5bf706e61b3bbd1935d8a9bc8ae1fc984644e6d8d982f8277e6cde"
+    },
+    {
+      "index": 10,
+      "timestamp": "2026-11-01T12:010:00Z",
+      "previous_hash": "558abe25807cbb3e299bf8606d3a04d104e674819e25bf9cf028e3bf3788855e",
+      "event_type": "ARP_SPOOF_DETECTED",
+      "payload": {
+        "spoofedMac": "00:11:22:33:44:55",
+        "collidingIps": [
+          "192.168.1.1",
+          "192.168.1.180"
+        ]
+      },
+      "hash": "57e2ab713ab50b868cd2d0ff14510e2db44082ba6e2a363784132334a80fd6a6",
+      "ecdsa_signature": "MEUCIQCQpsCw8L1tld3bF6PATabeQfSE5bEWZtg+pBqlKlTHbAIgDx14D6L+zROLHNq5ZoNCi7DOOZp0OG6quNcUW9DQ+hQ=",
+      "hmac_signature": "361c2cea82d2490c9424d590d431bfe632015f96ce3ffd8d683cfcc2943494d0"
+    },
+    {
+      "index": 11,
+      "timestamp": "2026-11-01T12:011:00Z",
+      "previous_hash": "57e2ab713ab50b868cd2d0ff14510e2db44082ba6e2a363784132334a80fd6a6",
+      "event_type": "BADSSL_MITM_PROBE",
+      "payload": {
+        "endpoint": "https://self-signed.badssl.com",
+        "isSecure": true
+      },
+      "hash": "a1536c5bad52110cb93fb78727ce67883753ca1cbde0b67ce3ecd1f423b49942",
+      "ecdsa_signature": "MEUCIQDi6SMFJ+ZHLOaByZoG17aELchojlCXmC1PnYyteplAgAIgPdd9TrVjiuC88TcOdDZX3iqb2WPkuuRKvgWPdRblCKA=",
+      "hmac_signature": "dfe5c5f3113f9d9eb25ab408e40484ac420976d3c0ec5061c61359b5e751c776"
+    },
+    {
+      "index": 12,
+      "timestamp": "2026-11-01T12:012:00Z",
+      "previous_hash": "a1536c5bad52110cb93fb78727ce67883753ca1cbde0b67ce3ecd1f423b49942",
+      "event_type": "DEAUTH_FLOOD_DETECTED",
+      "payload": {
+        "disconnectCount": 4,
+        "windowSeconds": 60
+      },
+      "hash": "b5da24016f41ab6b4539042ec0e7a1342afdc5047de3362802b5125f7b9c77dd",
+      "ecdsa_signature": "MEQCIB3FAwrXei9THB5krI1a5KB62RISKRnn005XtSR5oOMWAiAgKiHsDxSLBoVY82D9ZMWthEgUOWZ9wt/oFZfZBWv46g==",
+      "hmac_signature": "5fae36e6c2dbf197226eaaf014986ffa3046b2d7cd681be2e04bcd4918e379a0"
+    },
+    {
+      "index": 13,
+      "timestamp": "2026-11-01T12:013:00Z",
+      "previous_hash": "b5da24016f41ab6b4539042ec0e7a1342afdc5047de3362802b5125f7b9c77dd",
+      "event_type": "PORT_CANARY_PROBE",
+      "payload": {
+        "attackerIp": "192.168.1.180",
+        "targetPort": 5555,
+        "action": "CLOSED"
+      },
+      "hash": "5da125eccc5c46ee2b785fd26c8acb2c095835c9f3c22775d5e94113ec1b7aa9",
+      "ecdsa_signature": "MEQCIEQ6F3UaMBp8lvSd8pkBeZlWxzIjE1LT5A71c8wz88tQAiBUkegrloDlwbbM9JpzAS6GdG54hfOCCvu+vQoQEAHFKw==",
+      "hmac_signature": "5edfcc41e65df554ef4f7ef23e7131cf6a640498f61d11d2188dff9f956d1eec"
+    },
+    {
+      "index": 14,
+      "timestamp": "2026-11-01T12:014:00Z",
+      "previous_hash": "5da125eccc5c46ee2b785fd26c8acb2c095835c9f3c22775d5e94113ec1b7aa9",
+      "event_type": "ARP_SPOOF_DETECTED",
+      "payload": {
+        "spoofedMac": "00:11:22:33:44:55",
+        "collidingIps": [
+          "192.168.1.1",
+          "192.168.1.180"
+        ]
+      },
+      "hash": "a04abc9552da93ece6173cdf4cc00ff08c562f4aa8744a437e25a1ba89502d5a",
+      "ecdsa_signature": "MEUCIQDWXVK73Hibbx0pFF05J53xomggSjI3SDoznTX6vvuqkwIgbzHmRMHKo4tmUSLln5PKRxKXovLzWK7rCQkZtazobMA=",
+      "hmac_signature": "a117cf6bea37ff603fb7ae1b43d5323e135b57b7cf1d5cd8a9c1ba70f8fba1d1"
+    },
+    {
+      "index": 15,
+      "timestamp": "2026-11-01T12:015:00Z",
+      "previous_hash": "a04abc9552da93ece6173cdf4cc00ff08c562f4aa8744a437e25a1ba89502d5a",
+      "event_type": "BADSSL_MITM_PROBE",
+      "payload": {
+        "endpoint": "https://self-signed.badssl.com",
+        "isSecure": true
+      },
+      "hash": "c3f340df0774b694903a976e58e2a30de007ce2e1740b000caa1faeac3f7386b",
+      "ecdsa_signature": "MEUCIQCzYC72YKUsAkSk4ppdyceV6h1mkoKUyWr5bon5+qTr/QIgDAIOhLfpH/mtwsvNBpQiTpzCmCUa+UTpm9ZkM7IL6WY=",
+      "hmac_signature": "95afca8ff1c371dc3fed46078d519df9195042afa45719bbd9868a5ed80c965b"
+    },
+    {
+      "index": 16,
+      "timestamp": "2026-11-01T12:016:00Z",
+      "previous_hash": "c3f340df0774b694903a976e58e2a30de007ce2e1740b000caa1faeac3f7386b",
+      "event_type": "DEAUTH_FLOOD_DETECTED",
+      "payload": {
+        "disconnectCount": 4,
+        "windowSeconds": 60
+      },
+      "hash": "a8d7f8edaf4b4e7b33320ddfe16d775ee7907150bafa96c14f090281c8804caf",
+      "ecdsa_signature": "MEUCIQC7Uq9J30JFOmbCP2JkN5AKIetWJe87G9w15NdGCO+krgIgf2E0L4S6s9+x6Lgz1se2jnnv4VB1Ymfsur0e0DSlJv4=",
+      "hmac_signature": "e0dbbaac4bb36d7d9075cc4a69d44c55106f0c5dfdcd4311f734e701bc7845f9"
+    },
+    {
+      "index": 17,
+      "timestamp": "2026-11-01T12:017:00Z",
+      "previous_hash": "a8d7f8edaf4b4e7b33320ddfe16d775ee7907150bafa96c14f090281c8804caf",
+      "event_type": "PORT_CANARY_PROBE",
+      "payload": {
+        "attackerIp": "192.168.1.180",
+        "targetPort": 5555,
+        "action": "CLOSED"
+      },
+      "hash": "c3ccec82553d81a3d3e54335e1563f1e63cf0f6d8be7a4710c69db27be171d97",
+      "ecdsa_signature": "MEUCIQDlyre00VwUc1c2QH8/RZpLJ1mA3r+0nkzWBCE6WYM/NQIgAqPLrHR8iQ1aLDRo2EDtCNymaDOI/2aJ87Cr3T74P8c=",
+      "hmac_signature": "0e0c05b66539d0d116d27ef185604fec905c37b5fbd1453cbb8d9988c306156e"
+    },
+    {
+      "index": 18,
+      "timestamp": "2026-11-01T12:018:00Z",
+      "previous_hash": "c3ccec82553d81a3d3e54335e1563f1e63cf0f6d8be7a4710c69db27be171d97",
+      "event_type": "ARP_SPOOF_DETECTED",
+      "payload": {
+        "spoofedMac": "00:11:22:33:44:55",
+        "collidingIps": [
+          "192.168.1.1",
+          "192.168.1.180"
+        ]
+      },
+      "hash": "dfe36a4188b6b22e42a1ef976111cb8bfca854fd8ca4489e7eacd1832905d782",
+      "ecdsa_signature": "MEQCIGcP5KY/k3iDsC7IMLDaIGdRMqT5cbGpYKw89jIaqIdgAiABmDFH/rSjBWyWPfNIJ39YAAc+P2VO48tm2oJ8ZJAbiQ==",
+      "hmac_signature": "3d08a7c267928ef0a595f5efc9f35c58ed842c3561da7c96842b3e86a507a93b"
+    },
+    {
+      "index": 19,
+      "timestamp": "2026-11-01T12:019:00Z",
+      "previous_hash": "dfe36a4188b6b22e42a1ef976111cb8bfca854fd8ca4489e7eacd1832905d782",
+      "event_type": "BADSSL_MITM_PROBE",
+      "payload": {
+        "endpoint": "https://self-signed.badssl.com",
+        "isSecure": true
+      },
+      "hash": "4149c41874f659aa1d010ef927b095986b57e2b011605a4a41b9186276c2efdf",
+      "ecdsa_signature": "MEUCIQCEh7AyE8ihCfRCSgcG//sgOq5YPV7vNDT7prrZXM4+OgIgaSr6aFWNlzy/M2FYL/URDE3caizOurTRToVhqMWAX0k=",
+      "hmac_signature": "c0fda6e7d3d42d1fdda495b7ebb7844b904b9e2eaff6db19d9eb715f95278972"
+    }
+  ],
+  "report_signature": "MEUCIQDm3c+soIVT+/1Vyg4bE1QWHLeF9NaKAyJtb/cmPtUSkQIgaGgkSl59imFkiuIhuRHNOvJaHSsxOrVhSEAhvyZVewY="
+}
