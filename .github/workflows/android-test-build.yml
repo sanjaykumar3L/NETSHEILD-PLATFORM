@@ -23,13 +23,12 @@ jobs:
       - run: flutter pub get
       - run: flutter test test/widget/dashboard_screen_test.dart test/widget/network_scanner_screen_test.dart
       - run: flutter build apk --release
-      - run: ./gradlew :app:testDebugUnitTest
-        working-directory: android
-      - run: flutter build appbundle --release
+      - name: Verify APK signature
+        run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose build/app/outputs/flutter-apk/app-release.apk'
       - uses: actions/upload-artifact@v4
         with:
-          name: NetShield-4.0.2-test-packages
+          name: NetShield-4.0.2-test-APK
           if-no-files-found: error
-          path: |
-            build/app/outputs/flutter-apk/app-release.apk
-            build/app/outputs/bundle/release/app-release.aab
+          path: build/app/outputs/flutter-apk/app-release.apk
+      - run: ./gradlew :app:testDebugUnitTest
+        working-directory: android
