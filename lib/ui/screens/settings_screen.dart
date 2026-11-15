@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/constants/security_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/platform_channels.dart';
@@ -21,6 +23,38 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late final PlatformChannelsService _channels;
+  static const _firewallChannel = MethodChannel('com.netshield.defense/security_channel');
+  Timer? _firewallTimer;
+  Map<Object?, Object?> _firewall = const {'state': 'Stopped', 'details': 'Firewall is off.'};
+  bool _firewallBusy = false;
+
+  Future<void> _refreshFirewall() async {
+    try {
+      final status = await _firewallChannel.invokeMapMethod<Object?, Object?>('getLocalFirewallStatus');
+      if (mounted && status != null) setState(() => _firewall = status);
+    } catch (_) {
+      if (mounted) setState(() => _firewall = {'state': 'Unavailable', 'details': 'Could not read firewall status.'});
+    }
+  }
+
+  Future<void> _changeFirewall(bool enabled) async {
+    setState(() => _firewallBusy = true);
+    try {
+      await _firewallChannel.invokeMethod<void>(enabled ? 'startLocalFirewall' : 'stopLocalFirewall');
+      await _refreshFirewall();
+    } on PlatformException catch (e) {
+      if (mounted) setState(() => _firewall = {'state': 'Unavailable', 'details': e.message ?? 'Could not start firewall.'});
+    } finally {
+      if (mounted) setState(() => _firewallBusy = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _firewallTimer?.cancel();
+    super.dispose();
+  }
+
 
   bool _isIgnoringBattery = false;
   bool _isLoadingBattery = true;
@@ -40,6 +74,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _channels = widget.platformChannels ?? PlatformChannelsService();
     _loadInitialState();
+    _refreshFirewall();
+    _firewallTimer = Timer.periodic(const Duration(seconds: 2), (_) => _refreshFirewall());
   }
 
   Future<void> _loadInitialState() async {
@@ -105,6 +141,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          SwitchListTile(
+            title: const Text('Block nearby Wi-Fi devices'),
+            subtitle: Text(
+              _firewall['state'].toString() + ': ' + _firewall['details'].toString() +
+              '\nDropped packets: ' + (_firewall['blockedPackets'] ?? 0).toString() +
+              '\nLast destination: ' + (_firewall['lastDestination'] ?? '').toString() +
+              '\nUses Android VPN. Router, DNS and this phone are excluded.',
+            ),
+            value: _firewall['state'] == 'Active',
+            onChanged: _firewallBusy ? null : _changeFirewall,
+          ),
+          const SizedBox(height: 24),
           // Section 1: Per-Detector Sweep Controls
           const Text(
             'ACTIVE SECURITY DETECTORS',
