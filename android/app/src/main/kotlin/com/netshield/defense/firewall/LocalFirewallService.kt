@@ -75,7 +75,7 @@ class LocalFirewallService : VpnService() {
             // Gateway, DNS, and this device must remain reachable for connectivity.
             val exceptions = (links.routes.mapNotNull { it.gateway } + links.dnsServers +
                 links.linkAddresses.map { it.address }).distinct()
-            val builder = Builder().setSession("NetShield local firewall")
+            val builder = Builder().setSession("NetShield local firewall").setBlocking(true)
                 .addAddress("198.18.0.1", 32)
                 .addAddress("fd00:6e65:7473::1", 128)
             prefixes.forEach { builder.addRoute(it) }
