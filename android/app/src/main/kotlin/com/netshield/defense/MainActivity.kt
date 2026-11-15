@@ -31,6 +31,26 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 class MainActivity : FlutterActivity() {
+    private val firewallRequest = 4872
+
+    @Deprecated("Uses Android VPN consent result")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == firewallRequest) {
+            if (resultCode == android.app.Activity.RESULT_OK) {
+                startFirewallService()
+            } else {
+                com.netshield.defense.firewall.LocalFirewallService.state = "Stopped"
+                com.netshield.defense.firewall.LocalFirewallService.details = "VPN permission was not granted."
+            }
+        }
+    }
+
+    private fun startFirewallService() {
+        val intent = Intent(this, com.netshield.defense.firewall.LocalFirewallService::class.java)
+        androidx.core.content.ContextCompat.startForegroundService(this, intent)
+    }
+
     companion object {
         private const val TAG = "MainActivity"
         private const val SECURITY_CHANNEL = "com.netshield.defense/security_channel"
@@ -233,6 +253,35 @@ class MainActivity : FlutterActivity() {
         MethodChannel(messenger, SECURITY_CHANNEL).setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
+                    "startLocalFirewall" -> {
+                        if (android.os.Build.VERSION.SDK_INT < 34) {
+                            result.error("UNSUPPORTED", "Android 14 or newer is required.", null)
+                        } else {
+                            val consent = android.net.VpnService.prepare(this)
+                            if (consent != null) {
+                                com.netshield.defense.firewall.LocalFirewallService.state = "Awaiting permission"
+                                @Suppress("DEPRECATION")
+                                startActivityForResult(consent, firewallRequest)
+                            } else {
+                                com.netshield.defense.firewall.LocalFirewallService.state = "Starting"
+                                startFirewallService()
+                            }
+                            result.success(true)
+                        }
+                    }
+                    "stopLocalFirewall" -> {
+                        stopService(Intent(this, com.netshield.defense.firewall.LocalFirewallService::class.java))
+                        com.netshield.defense.firewall.LocalFirewallService.state = "Stopped"
+                        com.netshield.defense.firewall.LocalFirewallService.details = "Firewall stopped."
+                        result.success(true)
+                    }
+                    "getLocalFirewallStatus" -> {
+                        val firewall = com.netshield.defense.firewall.LocalFirewallService
+                        result.success(mapOf("state" to firewall.state, "details" to firewall.details,
+                            "blockedPackets" to firewall.blockedPackets.get(),
+                            "lastDestination" to firewall.lastDestination,
+                            "lastBlockedAt" to firewall.lastBlockedAt))
+                    }
                     // --- M1 Cryptographic Core Methods ---
                     "getForensicPublicKey" -> {
                         val cryptoManager = ForensicCryptoManager.getInstance()
