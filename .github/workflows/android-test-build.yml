@@ -2,7 +2,7 @@ name: NetShield Android test build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/local-network-firewall]
 permissions:
   contents: read
 jobs:
