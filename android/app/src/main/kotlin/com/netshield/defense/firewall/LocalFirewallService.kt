@@ -9,6 +9,7 @@ import android.net.ConnectivityManager
 import android.net.IpPrefix
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.RouteInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -24,6 +25,13 @@ import java.util.concurrent.atomic.AtomicLong
  */
 class LocalFirewallService : VpnService() {
     companion object {
+        fun directlyConnectedPrefixes(routes: List<RouteInfo>): List<IpPrefix> =
+            routes.filter {
+                !it.hasGateway() && it.type == RouteInfo.RTN_UNICAST &&
+                    it.destination.prefixLength > 0 &&
+                    it.destination.prefixLength < it.destination.address.address.size * 8
+            }.map { it.destination }.distinct()
+
         const val STOP = "com.netshield.defense.FIREWALL_STOP"
         @Volatile var state = "Stopped"
         @Volatile var details = "Firewall is off."
@@ -66,14 +74,11 @@ class LocalFirewallService : VpnService() {
             val caps = cm.getNetworkCapabilities(active) ?: error("Wi-Fi unavailable.")
             check(caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) { "Connect to Wi-Fi first." }
             val links = cm.getLinkProperties(active) ?: error("Wi-Fi routes unavailable.")
-            val prefixes = links.routes.filter {
-                it.gateway == null && it.destination.prefixLength > 0 &&
-                    it.destination.prefixLength < it.destination.address.address.size * 8
-            }.map { it.destination }.distinct()
+            val prefixes = directlyConnectedPrefixes(links.routes)
             check(prefixes.isNotEmpty()) { "No directly connected Wi-Fi subnet available." }
 
             // Gateway, DNS, and this device must remain reachable for connectivity.
-            val exceptions = (links.routes.mapNotNull { it.gateway } + links.dnsServers +
+            val exceptions = (links.routes.filter { it.hasGateway() }.mapNotNull { it.gateway } + links.dnsServers +
                 links.linkAddresses.map { it.address }).distinct()
             val builder = Builder().setSession("NetShield local firewall").setBlocking(true)
                 .addAddress("198.18.0.1", 32)
