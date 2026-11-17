@@ -25,12 +25,13 @@ import java.util.concurrent.atomic.AtomicLong
  */
 class LocalFirewallService : VpnService() {
     companion object {
+        fun isEligibleRoute(prefix: IpPrefix, hasGateway: Boolean, type: Int): Boolean =
+            !hasGateway && type == RouteInfo.RTN_UNICAST && prefix.prefixLength > 0 &&
+                prefix.prefixLength < prefix.address.address.size * 8
+
         fun directlyConnectedPrefixes(routes: List<RouteInfo>): List<IpPrefix> =
-            routes.filter {
-                !it.hasGateway() && it.type == RouteInfo.RTN_UNICAST &&
-                    it.destination.prefixLength > 0 &&
-                    it.destination.prefixLength < it.destination.address.address.size * 8
-            }.map { it.destination }.distinct()
+            routes.filter { isEligibleRoute(it.destination, it.hasGateway(), it.type) }
+                .map { it.destination }.distinct()
 
         const val STOP = "com.netshield.defense.FIREWALL_STOP"
         @Volatile var state = "Stopped"
