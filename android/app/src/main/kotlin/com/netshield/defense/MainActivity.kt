@@ -230,8 +230,8 @@ class MainActivity : FlutterActivity() {
                             "rawBase64" to cryptoManager.getPublicKeyRawBase64(),
                             "algorithm" to "EC",
                             "curve" to "secp256r1",
-                            "security_hardware" to (metadata["security_hardware"] ?: "TEE"),
-                            "strongbox_attempted" to (metadata["strongbox_attempted"] ?: true)
+                            "security_hardware" to (metadata["security_hardware"] ?: "Unknown"),
+                            "strongbox_attempted" to (metadata["strongbox_attempted"] ?: false)
                         )
                         result.success(data)
                     }

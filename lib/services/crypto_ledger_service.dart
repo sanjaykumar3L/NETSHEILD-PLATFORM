@@ -50,8 +50,8 @@ class CryptoLedgerService {
   List<int> _hmacKeyBytes = [];
   String _publicKeyPem = '';
   String _publicKeyRawBase64 = '';
-  String _securityHardware = 'StrongBox';
-  bool _strongboxAttempted = true;
+  String _securityHardware = 'Unknown';
+  bool _strongboxAttempted = false;
 
   CryptoLedgerService({
     MethodChannel channel = _defaultChannel,
@@ -85,7 +85,7 @@ class CryptoLedgerService {
     _publicKeyRawBase64 = rawBase64;
   }
 
-  /// Security hardware level ("StrongBox", "TEE", or "Software (test only)")
+  /// Security level reported by AndroidKeyStore, when available.
   String get securityHardware => _securityHardware;
 
   /// Whether StrongBox hardware backing was attempted
@@ -105,8 +105,8 @@ class CryptoLedgerService {
         final data = Map<String, dynamic>.from(result);
         _publicKeyPem = data['pem'] as String? ?? '';
         _publicKeyRawBase64 = data['rawBase64'] as String? ?? '';
-        _securityHardware = data['security_hardware'] as String? ?? 'StrongBox';
-        _strongboxAttempted = data['strongbox_attempted'] as bool? ?? true;
+        _securityHardware = data['security_hardware'] as String? ?? 'Unknown';
+        _strongboxAttempted = data['strongbox_attempted'] as bool? ?? false;
         final keyHex = data['hmacKeyHex'] as String?;
         if (keyHex != null && keyHex.length == 64) {
           _hmacKeyBytes = _hexToBytes(keyHex);

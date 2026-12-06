@@ -1,6 +1,8 @@
 package com.netshield.defense.crypto
 
+import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyInfo
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import java.nio.charset.StandardCharsets
@@ -11,9 +13,9 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * ForensicCryptoManager provides hardware-backed cryptographic operations
+ * ForensicCryptoManager signs with a device-local key
  * using the AndroidKeyStore provider:
- * - Hardware-isolated NIST P-256 (secp256r1) ECDSA key generation
+ * - AndroidKeyStore NIST P-256 (secp256r1) ECDSA key generation
  * - X.509 SubjectPublicKeyInfo public key export in standard PEM format
  * - SHA256withECDSA digital signatures producing standard ASN.1 DER Base64
  * - Symmetric HMAC-SHA256 authentication over hash chain digests
@@ -37,7 +39,6 @@ class ForensicCryptoManager private constructor() {
     }
 
     private var isKeyStoreAvailable = false
-    private var isStrongBoxBacked: Boolean = false
     private var strongBoxAttempted: Boolean = false
     private val keyStore: KeyStore? = try {
         KeyStore.getInstance(ANDROID_KEYSTORE).apply {
@@ -65,13 +66,13 @@ class ForensicCryptoManager private constructor() {
 
     /**
      * Ensures an EC NIST P-256 keypair exists in AndroidKeyStore.
-     * Attempts StrongBox backing first; gracefully falls back to standard TEE.
+     * Requests StrongBox when the platform supports it, with AndroidKeyStore fallback.
      */
     @Synchronized
     fun ensureEcdsaKeyPairExists() {
         val ks = keyStore ?: throw IllegalStateException("KeyStore is null or unavailable")
         if (!ks.containsAlias(KEY_ALIAS)) {
-            generateEcdsaKeyPair(tryStrongBox = true)
+            generateEcdsaKeyPair(tryStrongBox = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
         }
     }
 
@@ -93,20 +94,14 @@ class ForensicCryptoManager private constructor() {
                 .setDigests(KeyProperties.DIGEST_SHA256)
                 .setUserAuthenticationRequired(false)
 
-            if (tryStrongBox && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                try {
-                    builder.setIsStrongBoxBacked(true)
-                } catch (e: Throwable) {
-                    // StrongBox not available on this device
-                }
+            if (tryStrongBox && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                builder.setIsStrongBoxBacked(true)
             }
 
             kpg.initialize(builder.build())
             kpg.generateKeyPair()
-            isStrongBoxBacked = tryStrongBox
         } catch (e: Exception) {
             if (tryStrongBox) {
-                isStrongBoxBacked = false
                 // Fall back without StrongBox
                 generateEcdsaKeyPair(tryStrongBox = false)
             } else {
@@ -193,8 +188,26 @@ class ForensicCryptoManager private constructor() {
     fun getHmacKeyHex(): String = ""
 
     fun getSecurityHardware(): String {
-        if (!isAvailable()) return "Software (test only)"
-        return if (isStrongBoxBacked) "StrongBox" else "TEE"
+        if (!isAvailable()) return "Unavailable"
+        return try {
+            val key = keyStore?.getKey(KEY_ALIAS, null) as? PrivateKey ?: return "Unavailable"
+            val info = KeyFactory.getInstance(key.algorithm, ANDROID_KEYSTORE)
+                .getKeySpec(key, KeyInfo::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                when (info.securityLevel) {
+                    KeyProperties.SECURITY_LEVEL_STRONGBOX -> "StrongBox"
+                    KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT -> "TEE"
+                    KeyProperties.SECURITY_LEVEL_SOFTWARE -> "Software"
+                    KeyProperties.SECURITY_LEVEL_UNKNOWN_SECURE -> "Hardware-backed (type unavailable)"
+                    else -> "Unknown"
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                if (info.isInsideSecureHardware) "Hardware-backed (type unavailable)" else "Software"
+            }
+        } catch (_: GeneralSecurityException) {
+            "Unknown"
+        }
     }
 
     fun isStrongBoxAttempted(): Boolean = strongBoxAttempted
