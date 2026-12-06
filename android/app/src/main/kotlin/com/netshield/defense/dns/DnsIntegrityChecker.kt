@@ -35,11 +35,11 @@ object DnsIntegrityChecker {
         InetAddress.getByAddress(byteArrayOf(0x20, 0x01, 0x48, 0x60, 0x48, 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0x88.toByte(), 0x88.toByte()))
     )
     private val dohClient = OkHttpClient.Builder()
-        .dns(Dns { host ->
-            when (host) {
+        .dns(object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> = when (hostname) {
                 "dns.google" -> googleBootstrap
                 "1.1.1.1" -> listOf(InetAddress.getByAddress(byteArrayOf(1, 1, 1, 1)))
-                else -> throw UnknownHostException(host)
+                else -> throw UnknownHostException(hostname)
             }
         })
         .proxy(Proxy.NO_PROXY)
