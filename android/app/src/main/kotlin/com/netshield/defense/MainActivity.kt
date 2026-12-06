@@ -20,6 +20,8 @@ import com.netshield.defense.notification.NotificationHelper
 import com.netshield.defense.persistence.LedgerPersistenceManager
 import com.netshield.defense.service.DetectorSweepCoordinator
 import com.netshield.defense.service.GuardService
+import com.netshield.defense.verdict.DetectorResult
+import com.netshield.defense.verdict.NetworkVerdict
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -47,6 +49,16 @@ class MainActivity : FlutterActivity() {
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var portCanary: PortCanaryServer? = null
     private var disconnectReceiver: WifiDisconnectReceiver? = null
+
+    private val sweepListener: (List<DetectorResult>, NetworkVerdict) -> Unit = { results, verdict ->
+        runOnUiThread {
+            eventSink?.success(mapOf(
+                "type" to "DETECTOR_SWEEP_COMPLETED",
+                "verdict" to verdict.name,
+                "results" to results.map { it.toMap() }
+            ))
+        }
+    }
 
     private fun getActiveConnectivityPayload(): Map<String, String> {
         val cm = applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
@@ -144,34 +156,8 @@ class MainActivity : FlutterActivity() {
             Log.w(TAG, "Failed to register network callback: ${e.message}")
         }
 
-        // Event-driven detector sweep coordinator (Directive Section 3B.1)
+        DetectorSweepCoordinator.onSweepCompletedListener = sweepListener
         DetectorSweepCoordinator.start(applicationContext, this)
-        DetectorSweepCoordinator.onSweepCompletedListener = { results, verdict ->
-            runOnUiThread {
-                val payload = mapOf(
-                    "type" to "DETECTOR_SWEEP_COMPLETED",
-                    "verdict" to verdict.name,
-                    "results" to results.map { it.toMap() }
-                )
-                eventSink?.success(payload)
-            }
-
-            // Wire ThreatAlertActivity and Notification on UNSAFE (Finding C9)
-            if (verdict == com.netshield.defense.verdict.NetworkVerdict.UNSAFE) {
-                val confirmedThreat = results.firstOrNull { it.status == com.netshield.defense.verdict.DetectorStatus.CONFIRMED }
-                val title = "SECURITY INTRUSION DETECTED!"
-                val message = confirmedThreat?.evidence ?: "Confirmed threat vector intercepted on this connection."
-                val threatType = confirmedThreat?.detectorName ?: "CONFIRMED_THREAT"
-
-                NotificationHelper.showThreatNotification(
-                    context = applicationContext,
-                    title = title,
-                    message = message,
-                    threatType = threatType,
-                    sourceAddress = "Local Network"
-                )
-            }
-        }
 
         // Initialize Port Canary Server with callback to EventChannel and Tiered Notification (Directive Fix 1)
         portCanary = PortCanaryServer { threatPayload ->
@@ -485,6 +471,10 @@ class MainActivity : FlutterActivity() {
         disconnectReceiver?.let { DetectorSweepCoordinator.receivers.remove(it) }
         portCanary?.stop()
         disconnectReceiver?.stop()
+        if (DetectorSweepCoordinator.onSweepCompletedListener === sweepListener) {
+            DetectorSweepCoordinator.onSweepCompletedListener = null
+        }
+        eventSink = null
         DetectorSweepCoordinator.stop(applicationContext, this)
         activityScope.cancel()
     }

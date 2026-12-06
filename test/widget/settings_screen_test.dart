@@ -18,6 +18,40 @@ void main() {
     TestHelpers.tearDownMockPlatformChannel();
   });
 
+  testWidgets('Background Guard displays the service state after start and stop', (tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var running = false;
+    const channel = MethodChannel(SecurityConstants.methodChannelName);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      switch (call.method) {
+        case 'startGuardService':
+          running = true;
+        case 'stopGuardService':
+          running = false;
+      }
+      return {'isGuardRunning': running};
+    });
+
+    await tester.pumpWidget(TestHelpers.buildTestableWidget(
+      child: const SettingsScreen(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Stopped'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Start'));
+    await tester.pumpAndSettle();
+    expect(find.text('Running'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Stop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Stopped'), findsOneWidget);
+  });
+
   group('SettingsScreen Detector Toggle Tests (H2)', () {
     testWidgets('tapping each detector toggle transmits canonical ID to native platform channel', (tester) async {
       tester.view.physicalSize = const Size(800, 1800);
