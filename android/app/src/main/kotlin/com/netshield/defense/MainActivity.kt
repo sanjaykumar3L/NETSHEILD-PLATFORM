@@ -29,6 +29,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 
 class MainActivity : FlutterActivity() {
     companion object {
@@ -143,7 +145,7 @@ class MainActivity : FlutterActivity() {
         }
 
         // Event-driven detector sweep coordinator (Directive Section 3B.1)
-        DetectorSweepCoordinator.start(applicationContext)
+        DetectorSweepCoordinator.start(applicationContext, this)
         DetectorSweepCoordinator.onSweepCompletedListener = { results, verdict ->
             runOnUiThread {
                 val payload = mapOf(
@@ -358,11 +360,18 @@ class MainActivity : FlutterActivity() {
                     // --- Background Guard Service ---
                     "startGuardService" -> {
                         GuardService.startService(applicationContext)
-                        result.success(mapOf("isGuardRunning" to true))
+                        activityScope.launch {
+                            val running = awaitGuardStatus(true)
+                            if (running) GuardService.setEnabled(applicationContext, true)
+                            result.success(mapOf("isGuardRunning" to running))
+                        }
                     }
                     "stopGuardService" -> {
+                        GuardService.setEnabled(applicationContext, false)
                         GuardService.stopService(applicationContext)
-                        result.success(mapOf("isGuardRunning" to false))
+                        activityScope.launch {
+                            result.success(mapOf("isGuardRunning" to awaitGuardStatus(false)))
+                        }
                     }
                     "isGuardServiceRunning" -> {
                         result.success(mapOf("isGuardRunning" to GuardService.isServiceRunning))
@@ -457,6 +466,13 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private suspend fun awaitGuardStatus(expected: Boolean): Boolean {
+        withTimeoutOrNull(4_000L) {
+            while (GuardService.isServiceRunning != expected) delay(50L)
+        }
+        return GuardService.isServiceRunning
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         networkCallback?.let {
@@ -469,7 +485,7 @@ class MainActivity : FlutterActivity() {
         disconnectReceiver?.let { DetectorSweepCoordinator.receivers.remove(it) }
         portCanary?.stop()
         disconnectReceiver?.stop()
-        DetectorSweepCoordinator.stop(applicationContext)
+        DetectorSweepCoordinator.stop(applicationContext, this)
         activityScope.cancel()
     }
 }

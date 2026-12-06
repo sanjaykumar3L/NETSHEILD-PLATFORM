@@ -24,6 +24,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   bool _isIgnoringBattery = false;
   bool _isLoadingBattery = true;
+  bool? _isGuardRunning;
+  bool _isUpdatingGuard = false;
 
   // 6 detectors from Section 3.3
   final Map<String, bool> _detectorToggles = {
@@ -40,6 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _channels = widget.platformChannels ?? PlatformChannelsService();
     _loadInitialState();
+    _loadGuardStatus();
   }
 
   Future<void> _loadInitialState() async {
@@ -55,6 +58,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) {
         setState(() => _isLoadingBattery = false);
       }
+    }
+  }
+
+  Future<void> _loadGuardStatus() async {
+    try {
+      final running = await _channels.isGuardServiceRunning();
+      if (mounted) setState(() => _isGuardRunning = running);
+    } catch (_) {
+      if (mounted) setState(() => _isGuardRunning = null);
+    }
+  }
+
+  Future<void> _toggleGuard() async {
+    final enable = _isGuardRunning != true;
+    setState(() => _isUpdatingGuard = true);
+    try {
+      if (enable) {
+        await _channels.startGuardService();
+      } else {
+        await _channels.stopGuardService();
+      }
+    } on Exception {
+      // Recheck the service before reporting an unsuccessful request.
+    }
+    await _loadGuardStatus();
+    if (!mounted) return;
+    setState(() => _isUpdatingGuard = false);
+    if (_isGuardRunning != enable) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(enable
+            ? 'Background guard did not start.'
+            : 'Could not confirm that background guard stopped.'),
+      ));
     }
   }
 
@@ -175,6 +211,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 8),
+          ListTile(
+            title: const Text('Background guard'),
+            subtitle: Text(switch (_isGuardRunning) {
+              true => 'Running',
+              false => 'Stopped',
+              null => 'Status unavailable',
+            }),
+            trailing: TextButton(
+              onPressed: _isUpdatingGuard ? null : _toggleGuard,
+              child: Text(_isGuardRunning == true ? 'Stop' : 'Start'),
+            ),
+          ),
           _buildBatteryCard(),
           const SizedBox(height: 24),
 
@@ -317,7 +365,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     Text(
                       _isIgnoringBattery
-                          ? 'Background guard is fully protected against OS termination.'
+                          ? 'Battery optimization is disabled for NetShield.'
                           : 'Android may throttle background scans when screen is locked.',
                       style: const TextStyle(
                         fontSize: 12,

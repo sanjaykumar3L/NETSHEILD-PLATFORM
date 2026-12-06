@@ -42,6 +42,7 @@ object DetectorSweepCoordinator {
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var isRegistered = false
+    private val owners = mutableSetOf<Any>()
 
     @Volatile
     var lastSweepResults: List<DetectorResult> = emptyList()
@@ -155,7 +156,9 @@ object DetectorSweepCoordinator {
     /**
      * Registers the event-driven Wi-Fi connection callback.
      */
-    fun start(context: Context) {
+    @Synchronized
+    fun start(context: Context, owner: Any) {
+        owners.add(owner)
         if (isRegistered) return
 
         try {
@@ -194,8 +197,10 @@ object DetectorSweepCoordinator {
         }
     }
 
-    fun stop(context: Context) {
-        if (!isRegistered) return
+    @Synchronized
+    fun stop(context: Context, owner: Any) {
+        owners.remove(owner)
+        if (owners.isNotEmpty() || !isRegistered) return
         try {
             val cm = context.getSystemService(ConnectivityManager::class.java)
             networkCallback?.let { cm?.unregisterNetworkCallback(it) }

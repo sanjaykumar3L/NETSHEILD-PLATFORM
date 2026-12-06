@@ -14,7 +14,7 @@ class BootReceiver : BroadcastReceiver() {
     }
 
     override fun onReceive(context: Context, intent: Intent?) {
-        if (intent?.action == Intent.ACTION_BOOT_COMPLETED) {
+        if (intent?.action == Intent.ACTION_BOOT_COMPLETED && GuardService.isEnabled(context)) {
             Log.i(TAG, "Device reboot completed; starting NetShield GuardService.")
             try {
                 GuardService.startService(context)
