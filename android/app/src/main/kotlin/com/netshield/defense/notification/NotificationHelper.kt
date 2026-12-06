@@ -136,9 +136,7 @@ object NotificationHelper {
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Open Wi-Fi settings to disconnect", disconnectPendingIntent)
             .addAction(android.R.drawable.ic_menu_view, "Open SOC", openAppPendingIntent)
             .setAutoCancel(true)
-        val canOpenFullScreen = android.os.Build.VERSION.SDK_INT < 34 ||
-            context.getSystemService(NotificationManager::class.java)?.canUseFullScreenIntent() == true
-        if (canOpenFullScreen) builder.setFullScreenIntent(fullScreenPendingIntent, true)
+        if (canUseFullScreenIntent(context)) builder.setFullScreenIntent(fullScreenPendingIntent, true)
         return builder.build()
     }
 
@@ -164,7 +162,7 @@ object NotificationHelper {
     fun canUseFullScreenIntent(context: Context): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val notificationManager = context.getSystemService(NotificationManager::class.java)
-            notificationManager?.canUseFullScreenIntent() ?: true
+            notificationManager?.canUseFullScreenIntent() == true
         } else {
             true
         }

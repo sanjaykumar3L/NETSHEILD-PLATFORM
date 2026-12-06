@@ -3,6 +3,7 @@ package com.netshield.defense.notification
 import android.app.Notification
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,7 +16,7 @@ import org.robolectric.annotation.Config
 class NotificationHelperTest {
 
     @Test
-    fun testBuildThreatNotification_hasNonNullFullScreenIntent() {
+    fun testBuildThreatNotification_respectsFullScreenPermission() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val notification: Notification = NotificationHelper.buildThreatNotification(
             context = context,
@@ -25,17 +26,16 @@ class NotificationHelperTest {
             sourceAddress = "192.168.1.1"
         )
 
-        assertNotNull(
-            "Threat notification must configure fullScreenIntent for heads-up lock screen alerting (C9)",
-            notification.fullScreenIntent
-        )
+        assertEquals(NotificationHelper.canUseFullScreenIntent(context), notification.fullScreenIntent != null)
+        assertNotNull(notification.contentIntent)
+        assertTrue(notification.actions.isNotEmpty())
     }
 
     @Test
-    fun testCanUseFullScreenIntent_callableWithoutError() {
+    @Config(sdk = [33])
+    fun testBuildThreatNotification_includesFullScreenIntentBeforeAndroid14() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        // Verifies the API call executes cleanly on Android 14+
-        val allowed = NotificationHelper.canUseFullScreenIntent(context)
-        assertTrue(allowed || !allowed)
+        val notification = NotificationHelper.buildThreatNotification(context, "NetShield", "Network alert")
+        assertNotNull(notification.fullScreenIntent)
     }
 }
