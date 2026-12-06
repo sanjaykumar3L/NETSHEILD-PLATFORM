@@ -132,7 +132,7 @@ class ThreatEvent {
     switch (type) {
       case SecurityConstants.eventPortCanaryProbe:
         final attackerIp = payload['attackerIp'] ?? 'Unknown Host';
-        final targetPort = payload['targetPort'] ?? 5555;
+        final targetPort = payload['targetPort'] ?? 'unknown';
         return 'Port Canary Probe Detected ($attackerIp:$targetPort)';
       case SecurityConstants.eventArpSpoofDetected:
         final spoofedMac = payload['spoofedMac'] ?? 'Unknown MAC';
@@ -162,7 +162,7 @@ class ThreatEvent {
       case SecurityConstants.eventPortCanaryProbe:
         final ip = payload['attackerIp'] ?? 'Unknown';
         final port = payload['attackerPort'] ?? 0;
-        final target = payload['targetPort'] ?? 5555;
+        final target = payload['targetPort'] ?? 'unknown';
         return 'Decoy honeypot on port $target intercepted an unauthorized inbound probe from $ip:$port. Client socket closed instantly.';
       case SecurityConstants.eventArpSpoofDetected:
         final mac = payload['spoofedMac'] ?? 'Unknown MAC';

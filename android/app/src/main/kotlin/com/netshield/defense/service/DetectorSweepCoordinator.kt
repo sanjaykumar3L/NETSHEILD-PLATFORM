@@ -372,7 +372,7 @@ object DetectorSweepCoordinator {
                 results.add(DetectorResult("DnsIntegrity", DetectorStatus.COULD_NOT_RUN, "Detector disabled in Settings."))
             } else {
                 try {
-                    val dnsResult = DnsIntegrityChecker.checkDnsIntegrity("cloudflare.com")
+                    val dnsResult = DnsIntegrityChecker.checkDnsIntegrity()
                     results.add(dnsResult)
                 } catch (e: Exception) {
                     results.add(

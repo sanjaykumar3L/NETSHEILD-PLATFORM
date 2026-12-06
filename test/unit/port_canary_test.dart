@@ -106,10 +106,10 @@ void main() {
           .setMockMethodCallHandler(testChannel, (MethodCall call) async {
         methodCalls.add(call);
         if (call.method == 'startPortCanary') {
-          final port = call.arguments['port'] ?? 5555;
+          final port = call.arguments['port'] ?? 0;
           return {
             'status': 'LISTENING',
-            'port': port,
+            'port': port == 0 ? 49152 : port,
             'bindAddress': '0.0.0.0',
           };
         } else if (call.method == 'stopPortCanary') {
@@ -128,15 +128,15 @@ void main() {
           .setMockMethodCallHandler(testChannel, null);
     });
 
-    test('startPortCanary calls platform method with default port 5555', () async {
+    test('startPortCanary calls platform method with OS-assigned port', () async {
       final service = PlatformChannelsService(methodChannel: testChannel);
       final result = await service.startPortCanary();
 
       expect(methodCalls.length, 1);
       expect(methodCalls.first.method, 'startPortCanary');
-      expect(methodCalls.first.arguments['port'], 5555);
+      expect(methodCalls.first.arguments['port'], 0);
       expect(result['status'], 'LISTENING');
-      expect(result['port'], 5555);
+      expect(result['port'], 49152);
     });
 
     test('startPortCanary supports custom port 8080', () async {

@@ -186,7 +186,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Divider(height: 1, color: NetShieldColors.borderNeutral),
                 _buildToggleRow(
                   title: 'Direct probe watch',
-                  subtitle: 'PortCanary background honeypot trap on port 5555/8080',
+                  subtitle: 'Include observations from the opt-in TCP canary',
                   keyName: 'Direct probe watch',
                 ),
                 const Divider(height: 1, color: NetShieldColors.borderNeutral),

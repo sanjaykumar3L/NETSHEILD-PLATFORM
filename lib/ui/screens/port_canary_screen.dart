@@ -76,7 +76,7 @@ class PortCanaryScreen extends StatelessWidget {
           label: Text(
             isBusy
                 ? 'Updating Socket...'
-                : (isListening ? 'Disarm Port Canary' : 'Arm Port Canary (Port ${canary.selectedPort})'),
+                : (isListening ? 'Disarm Port Canary' : canary.selectedPort == 0 ? 'Arm Port Canary' : 'Arm Port Canary (Port ${canary.selectedPort})'),
           ),
           style: ElevatedButton.styleFrom(
             backgroundColor: isListening ? NetShieldColors.textSecondary : NetShieldColors.textPrimary,
@@ -129,7 +129,7 @@ class PortCanaryScreen extends StatelessWidget {
   }
 
   Widget _buildPortSelectorCard(PortCanaryProvider canary) {
-    const ports = [5555, 8080, 2222, 9000];
+    const ports = [0, 8080, 2222, 9000];
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -151,7 +151,7 @@ class PortCanaryScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Select which unprivileged TCP port to bind. Common scanner targets include ADB (5555) and HTTP alt (8080).',
+            'Automatic selects an available TCP port when you arm the canary.',
             style: TextStyle(
               fontSize: 12,
               color: NetShieldColors.textSecondary,
@@ -165,7 +165,7 @@ class PortCanaryScreen extends StatelessWidget {
               final isSelected = canary.selectedPort == port;
               return ChoiceChip(
                 label: Text(
-                  'Port $port ${port == 5555 ? '(ADB)' : port == 8080 ? '(HTTP)' : ''}'.trim(),
+                  port == 0 ? 'Automatic' : 'Port $port${port == 8080 ? ' (HTTP)' : ''}',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -233,7 +233,7 @@ class PortCanaryScreen extends StatelessWidget {
 
   Widget _buildProbeEventCard(ThreatEvent probe) {
     final attackerIp = probe.payload['attackerIp']?.toString() ?? 'Unknown IP';
-    final targetPort = probe.payload['targetPort']?.toString() ?? '5555';
+    final targetPort = probe.payload['targetPort']?.toString() ?? 'unknown';
     final timestamp = probe.timestamp.toLocal().toString().split('.')[0];
 
     return Container(

@@ -23,6 +23,13 @@ import com.netshield.defense.disconnect.EmergencyDisconnectManager
  */
 class ThreatAlertActivity : Activity() {
 
+    private fun openWifiSettings() {
+        val result = EmergencyDisconnectManager.disconnectWifi(this)
+        val message = result["message"] ?: result["error"]
+        android.widget.Toast.makeText(this, message.toString(), android.widget.Toast.LENGTH_LONG).show()
+        finish()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -43,8 +50,7 @@ class ThreatAlertActivity : Activity() {
 
         val shouldDisconnect = intent.getBooleanExtra("ACTION_DISCONNECT", false)
         if (shouldDisconnect) {
-            EmergencyDisconnectManager.disconnectWifi(this)
-            finish()
+            openWifiSettings()
             return
         }
 
@@ -228,8 +234,7 @@ class ThreatAlertActivity : Activity() {
                 setColor(alertButtonPrimaryBg)
             }
             setOnClickListener {
-                EmergencyDisconnectManager.disconnectWifi(this@ThreatAlertActivity)
-                finish()
+                openWifiSettings()
             }
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,

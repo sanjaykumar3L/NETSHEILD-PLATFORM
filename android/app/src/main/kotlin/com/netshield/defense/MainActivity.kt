@@ -165,7 +165,7 @@ class MainActivity : FlutterActivity() {
                 eventSink?.success(threatPayload)
             }
             val attackerIp = threatPayload["attackerIp"]?.toString() ?: "Unknown"
-            val targetPort = threatPayload["targetPort"]?.toString() ?: "5555"
+            val targetPort = threatPayload["targetPort"]?.toString() ?: "unknown"
 
             val canaryResult = com.netshield.defense.verdict.DetectorResult(
                 detectorName = "PortCanary",
@@ -251,7 +251,7 @@ class MainActivity : FlutterActivity() {
 
                     // --- M2 R1: Inbound Port Canary Honeypot ---
                     "startPortCanary" -> {
-                        val port = call.argument<Int>("port") ?: 5555
+                        val port = call.argument<Int>("port") ?: PortCanaryServer.DEFAULT_PORT
                         activityScope.launch(Dispatchers.IO) {
                             val status = portCanary?.start(port) ?: mapOf("status" to "ERROR")
                             runOnUiThread {

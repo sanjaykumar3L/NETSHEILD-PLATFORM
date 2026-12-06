@@ -28,12 +28,12 @@ void main() {
 
       expect(find.text('Hostile Port Probes (Canary)'), findsOneWidget);
       expect(find.text('Canary Disarmed'), findsOneWidget);
-      expect(find.text('Port 5555 (ADB)'), findsOneWidget);
+      expect(find.text('Automatic'), findsOneWidget);
       expect(find.text('Port 8080 (HTTP)'), findsOneWidget);
-      expect(find.text('Arm Port Canary (Port 5555)'), findsOneWidget);
+      expect(find.text('Arm Port Canary'), findsOneWidget);
     });
 
-    testWidgets('allows switching decoy port between 5555 and 8080 when disarmed', (tester) async {
+    testWidgets('allows switching decoy port between Automatic and 8080 when disarmed', (tester) async {
       final canary = PortCanaryProvider();
 
       await tester.pumpWidget(
@@ -64,7 +64,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap ARM button
-      await tester.tap(find.text('Arm Port Canary (Port 5555)'));
+      await tester.tap(find.text('Arm Port Canary'));
       await tester.pumpAndSettle();
 
       expect(canary.isListening, isTrue);

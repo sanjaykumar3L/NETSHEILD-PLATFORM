@@ -121,8 +121,8 @@ class PlatformChannelsService {
   // Requirement R1: Inbound Port Canary Honeypot
   // ---------------------------------------------------------------------------
 
-  /// Starts the native background ServerSocket honeypot on [port] (default: 5555).
-  Future<Map<String, dynamic>> startPortCanary({int port = 5555}) async {
+  /// Starts the native background ServerSocket honeypot on [port], or an OS-assigned port when zero.
+  Future<Map<String, dynamic>> startPortCanary({int port = 0}) async {
     try {
       final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
         'startPortCanary',
@@ -280,7 +280,7 @@ class PlatformChannelsService {
     }
   }
 
-  /// Initiates immediate user-confirmed emergency disconnection from hostile Wi-Fi.
+  /// Opens Android Wi-Fi settings for manual disconnection.
   Future<Map<String, dynamic>> emergencyDisconnectWifi() async {
     try {
       final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(

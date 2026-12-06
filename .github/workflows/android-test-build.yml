@@ -1,6 +1,11 @@
-name: NetShield Android test build
+name: NetShield Android build
 on:
   workflow_dispatch:
+    inputs:
+      production:
+        description: Build with the original release signing key
+        type: boolean
+        default: false
   push:
     branches: [main]
 permissions:
@@ -19,18 +24,56 @@ jobs:
           flutter-version: 3.47.7
           channel: stable
           cache: true
+      - name: Load original release keystore
+        if: inputs.production
+        env:
+          NETSHIELD_KEYSTORE_BASE64: ${{ secrets.NETSHIELD_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$NETSHIELD_KEYSTORE_BASE64"
+          umask 077
+          printf '%s' "$NETSHIELD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/netshield-release.jks"
       - name: Install Android build dependencies
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0' 'ndk;28.2.13676358'
       - run: flutter pub get
-      - run: flutter test test/widget/dashboard_screen_test.dart test/widget/network_scanner_screen_test.dart test/widget/settings_screen_test.dart
-      - run: flutter build apk --release
+      - name: Run Flutter regression tests
+        run: |
+          flutter test test/unit/verdict_engine_test.dart test/unit/port_canary_test.dart \
+            test/widget/dashboard_screen_test.dart test/widget/network_scanner_screen_test.dart \
+            test/widget/settings_screen_test.dart test/widget/port_canary_screen_test.dart \
+            test/widget/limitations_screen_test.dart
+      - name: Build an explicitly debug-signed test APK
+        if: ${{ !inputs.production }}
+        env:
+          NETSHIELD_ALLOW_TEST_SIGNING: 'true'
+        run: flutter build apk --release
+      - name: Build production APK
+        if: inputs.production
+        env:
+          NETSHIELD_KEYSTORE_PATH: ${{ runner.temp }}/netshield-release.jks
+          NETSHIELD_STORE_PASSWORD: ${{ secrets.NETSHIELD_STORE_PASSWORD }}
+          NETSHIELD_KEY_ALIAS: ${{ secrets.NETSHIELD_KEY_ALIAS }}
+          NETSHIELD_KEY_PASSWORD: ${{ secrets.NETSHIELD_KEY_PASSWORD }}
+        run: flutter build apk --release
       - name: Verify APK signature
-        run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose build/app/outputs/flutter-apk/app-release.apk'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: NetShield-4.0.2-test-APK
-          if-no-files-found: error
-          path: build/app/outputs/flutter-apk/app-release.apk
+        env:
+          PRODUCTION: ${{ inputs.production }}
+          NETSHIELD_CERT_SHA256: ${{ secrets.NETSHIELD_CERT_SHA256 }}
+        run: |
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          report=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk")
+          printf '%s\n' "$report"
+          if [[ "$PRODUCTION" == "true" ]]; then
+            expected=$(printf '%s' "$NETSHIELD_CERT_SHA256" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')
+            actual=$(printf '%s\n' "$report" | awk '/^Signer #1 certificate SHA-256 digest:/ {print $NF}')
+            [[ "$expected" =~ ^[0-9a-f]{64}$ && "$actual" == "$expected" ]]
+            grep -Fq 'Verified using v2 scheme (APK Signature Scheme v2): true' <<< "$report"
+            grep -Fq 'Verified using v3 scheme (APK Signature Scheme v3): true' <<< "$report"
+          fi
       - run: ./gradlew :app:testDebugUnitTest
         working-directory: android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.production && 'NetShield-4.0.2-release-APK' || 'NetShield-4.0.2-debug-signed-test-APK' }}
+          if-no-files-found: error
+          path: build/app/outputs/flutter-apk/app-release.apk

@@ -125,19 +125,21 @@ object NotificationHelper {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        return NotificationCompat.Builder(context, CHANNEL_ALERTS_ID)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ALERTS_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setFullScreenIntent(fullScreenPendingIntent, true)
             .setContentIntent(openAppPendingIntent)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Open Wi-Fi settings to disconnect", disconnectPendingIntent)
             .addAction(android.R.drawable.ic_menu_view, "Open SOC", openAppPendingIntent)
             .setAutoCancel(true)
-            .build()
+        val canOpenFullScreen = android.os.Build.VERSION.SDK_INT < 34 ||
+            context.getSystemService(NotificationManager::class.java)?.canUseFullScreenIntent() == true
+        if (canOpenFullScreen) builder.setFullScreenIntent(fullScreenPendingIntent, true)
+        return builder.build()
     }
 
     fun showThreatNotification(

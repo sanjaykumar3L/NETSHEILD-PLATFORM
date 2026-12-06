@@ -17,7 +17,7 @@ enum CanaryStatus {
 ///
 /// Responsibilities:
 /// 1. Lifecycle management for native background ServerSocket (listening/stopped).
-/// 2. Configurable decoy ports: standard ADB honeypot (5555), HTTP honeypot (8080), or custom port.
+/// 2. OS-assigned or user-selected decoy port.
 /// 3. Invocations of [PlatformChannelsService.startPortCanary] and [PlatformChannelsService.stopPortCanary].
 /// 4. Recording and tracking unauthorized probe attempts, attacker IPs, and timestamps.
 class PortCanaryProvider extends ChangeNotifier {
@@ -25,7 +25,7 @@ class PortCanaryProvider extends ChangeNotifier {
   StreamSubscription<ThreatEvent>? _canarySubscription;
 
   CanaryStatus _status = CanaryStatus.stopped;
-  int _selectedPort = 5555;
+  int _selectedPort = 0;
   int? _activePort;
   final List<ThreatEvent> _probeEvents = [];
   String? _errorMessage;
@@ -70,7 +70,7 @@ class PortCanaryProvider extends ChangeNotifier {
   /// Compatibility alias for UI loading state.
   bool get isLoading => isBusy;
 
-  /// Currently configured decoy port (default: 5555).
+  /// Currently configured decoy port (0 requests an OS-assigned port).
   int get selectedPort => _selectedPort;
 
   /// Port currently bound and listening natively, or selected decoy port if stopped.
@@ -109,7 +109,7 @@ class PortCanaryProvider extends ChangeNotifier {
     final targetPort = port ?? _selectedPort;
 
     // Validate port range
-    if (targetPort < 1024 || targetPort > 65535) {
+    if (targetPort != 0 && (targetPort < 1024 || targetPort > 65535)) {
       _errorMessage = 'Invalid unprivileged port: $targetPort (must be 1024-65535)';
       _status = CanaryStatus.error;
       notifyListeners();
@@ -124,10 +124,11 @@ class PortCanaryProvider extends ChangeNotifier {
       final response = await _platformChannels.startPortCanary(port: targetPort);
       final statusStr = response['status']?.toString();
 
-      if (statusStr == 'LISTENING') {
+      final activePort = (response['port'] as num?)?.toInt() ?? targetPort;
+      if (statusStr == 'LISTENING' && activePort >= 1024 && activePort <= 65535) {
         _status = CanaryStatus.listening;
-        _activePort = (response['port'] as num?)?.toInt() ?? targetPort;
-        _selectedPort = _activePort!;
+        _activePort = activePort;
+        _selectedPort = targetPort;
         notifyListeners();
         return true;
       } else {
@@ -184,7 +185,7 @@ class PortCanaryProvider extends ChangeNotifier {
   /// Sets the desired decoy port.
   /// If the canary is already listening, restarts it on the new port.
   Future<void> setSelectedPort(int port) async {
-    if (port < 1024 || port > 65535) {
+    if (port != 0 && (port < 1024 || port > 65535)) {
       _errorMessage = 'Invalid unprivileged port: $port';
       notifyListeners();
       return;

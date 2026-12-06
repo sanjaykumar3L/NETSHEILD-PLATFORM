@@ -170,7 +170,7 @@ class MitmWifiProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Executes immediate user-confirmed disconnection from hostile Wi-Fi network.
+  /// Opens Android Wi-Fi settings for manual disconnection.
   Future<Map<String, dynamic>> emergencyDisconnect() async {
     final result = await _platformChannels.emergencyDisconnectWifi();
     notifyListeners();

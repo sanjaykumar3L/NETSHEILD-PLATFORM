@@ -20,7 +20,7 @@ class CanaryObservationTest {
                 assertEquals(DetectorStatus.COULD_NOT_RUN, canary.observation().status)
                 assertTrue(canary.observation().evidence.contains(occupied.localPort.toString()))
             }
-            assertEquals("LISTENING", canary.start(0)["status"])
+            assertEquals("LISTENING", canary.start()["status"])
             val port = canary.getLocalPort()
             assertTrue(port > 0)
             assertTrue(canary.observation().evidence.contains("port $port."))

@@ -289,10 +289,37 @@ class DashboardScreen extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton.icon(
-        onPressed: () => threatCenter.emergencyDisconnectWifi(),
+        onPressed: () async {
+          final openSettings = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('Disconnect from Wi-Fi'),
+              content: const Text(
+                'Open Android Wi-Fi settings, then disconnect from the current network or turn off Wi-Fi.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Cancel'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text('Open Wi-Fi settings'),
+                ),
+              ],
+            ),
+          );
+          if (!context.mounted || openSettings != true) return;
+          final result = await threatCenter.emergencyDisconnectWifi();
+          if (context.mounted && result['success'] != true) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('Could not open Wi-Fi settings. Open Settings to disconnect.'),
+            ));
+          }
+        },
         icon: const Icon(Icons.wifi_off_rounded, color: Colors.white, size: 20),
         label: const Text(
-          'DISCONNECT FROM WI-FI',
+          'OPEN WI-FI SETTINGS',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,

@@ -4,72 +4,86 @@ import android.util.Log
 import com.netshield.defense.verdict.DetectorResult
 import com.netshield.defense.verdict.DetectorStatus
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
+import okhttp3.Dns
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.json.JSONObject
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.net.HttpURLConnection
 import java.net.Inet4Address
 import java.net.InetAddress
-import java.net.URL
-import javax.net.ssl.HttpsURLConnection
+import java.net.Proxy
+import java.net.UnknownHostException
+import java.util.concurrent.TimeUnit
 
-/**
- * DnsIntegrityChecker verifies DNS resolution integrity by comparing local DNS responses
- * against DNS-over-HTTPS (DoH) queries with strict TLS verification.
- *
- * Directives:
- * - Local resolves to private/bogon IP while DoH is public -> CONFIRMED (DNS Hijacking)
- * - Local differs from DoH and is public -> LIKELY (DNS Divergence)
- * - DoH completely unreachable -> COULD_NOT_RUN (DoH Blocked / Network Failure)
- * - Resolutions match -> CLEAR
- */
+/** Compares system IPv4 DNS answers with two authenticated DoH resolvers. */
 object DnsIntegrityChecker {
     private const val TAG = "DnsIntegrityChecker"
-    private const val TIMEOUT_MS = 3500
+    private val targetDomains = listOf(
+        "cloudflare.com", "google.com", "microsoft.com", "apple.com",
+        "amazon.com", "wikipedia.org", "mozilla.org", "akamai.com"
+    )
+    private val endpoints = listOf(
+        "https://1.1.1.1/dns-query".toHttpUrl(),
+        "https://dns.google/resolve".toHttpUrl()
+    )
+    private val googleBootstrap = listOf(
+        InetAddress.getByAddress(byteArrayOf(8, 8, 8, 8)),
+        InetAddress.getByAddress(byteArrayOf(8, 8, 4, 4)),
+        InetAddress.getByAddress(byteArrayOf(0x20, 0x01, 0x48, 0x60, 0x48, 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0x88.toByte(), 0x88.toByte()))
+    )
+    private val dohClient = OkHttpClient.Builder()
+        .dns(Dns { host ->
+            when (host) {
+                "dns.google" -> googleBootstrap
+                "1.1.1.1" -> listOf(InetAddress.getByAddress(byteArrayOf(1, 1, 1, 1)))
+                else -> throw UnknownHostException(host)
+            }
+        })
+        .proxy(Proxy.NO_PROXY)
+        .followRedirects(false)
+        .callTimeout(4, TimeUnit.SECONDS)
+        .build()
 
-    // High-value domains to probe
-    private val TARGET_DOMAINS = listOf("cloudflare.com", "google.com")
-
-    suspend fun checkDnsIntegrity(targetDomain: String = "cloudflare.com"): DetectorResult =
-        withContext(Dispatchers.IO) {
-            try {
-                // 1. Resolve via local system DNS
-                val localAddresses = try {
-                    InetAddress.getAllByName(targetDomain).filterIsInstance<Inet4Address>()
-                } catch (e: Exception) {
-                    Log.w(TAG, "Local DNS lookup failed for $targetDomain: ${e.message}")
+    suspend fun checkDnsIntegrity(): DetectorResult = withContext(Dispatchers.IO) {
+        val results = targetDomains.map { domain ->
+            async {
+                val local = try {
+                    InetAddress.getAllByName(domain).filterIsInstance<Inet4Address>()
+                } catch (_: UnknownHostException) {
                     emptyList()
                 }
 
-                if (localAddresses.isEmpty()) {
-                    return@withContext DetectorResult(
-                        detectorName = "DnsIntegrity",
-                        status = DetectorStatus.COULD_NOT_RUN,
-                        evidence = "Local DNS resolution failed for $targetDomain"
-                    )
+                if (local.isEmpty()) {
+                    DetectorResult("DnsIntegrity", DetectorStatus.COULD_NOT_RUN, "Local lookup unavailable for $domain.")
+                } else {
+                    val answers = endpoints.map { endpoint -> async { queryDoh(endpoint, domain) } }.awaitAll()
+                    evaluateResolverResponses(domain, local, answers)
                 }
-
-                // 2. Resolve via DNS-over-HTTPS (Cloudflare / Google) with strict TLS
-                val dohIpStrings = queryDoh(targetDomain)
-                if (dohIpStrings.isEmpty()) {
-                    return@withContext DetectorResult(
-                        detectorName = "DnsIntegrity",
-                        status = DetectorStatus.COULD_NOT_RUN,
-                        evidence = "DoH endpoint unreachable; cannot verify DNS integrity"
-                    )
-                }
-
-                evaluateDnsResult(targetDomain, localAddresses, dohIpStrings)
-            } catch (e: Exception) {
-                Log.e(TAG, "Error during DNS integrity check: ${e.message}", e)
-                DetectorResult(
-                    detectorName = "DnsIntegrity",
-                    status = DetectorStatus.COULD_NOT_RUN,
-                    evidence = "DNS check error: ${e.message}"
-                )
             }
+        }.awaitAll()
+        val finding = results.firstOrNull { it.status == DetectorStatus.CONFIRMED }
+            ?: results.firstOrNull { it.status == DetectorStatus.LIKELY }
+            ?: results.firstOrNull { it.status == DetectorStatus.COULD_NOT_RUN }
+        finding ?: DetectorResult("DnsIntegrity", DetectorStatus.CLEAR,
+            "Both DoH resolvers answered for all ${results.size} domains. No private-address anomalies observed.")
+    }
+
+    internal fun evaluateResolverResponses(
+        domain: String, local: List<InetAddress>, answers: List<List<String>>
+    ): DetectorResult {
+        if (answers.any { it.any(::isPrivateOrBogonIpString) }) {
+            return DetectorResult("DnsIntegrity", DetectorStatus.LIKELY,
+                "An authenticated DoH resolver returned a non-public address for $domain.")
         }
+        if (answers.size != endpoints.size || answers.any { it.isEmpty() }) {
+            return DetectorResult("DnsIntegrity", DetectorStatus.COULD_NOT_RUN,
+                "Both DoH resolvers did not return comparable IPv4 answers for $domain.")
+        }
+        return evaluateDnsResult(domain, local, answers.flatten())
+    }
 
     /**
      * Pure evaluation logic comparing local resolver addresses against DoH verified answers.
@@ -93,19 +107,19 @@ object DnsIntegrityChecker {
         val anyDohIsPrivate = dohIpStrings.any { isPrivateOrBogonIpString(it) }
         val anyLocalIsCgnat = localAddresses.any { isCgnat(it) }
 
-        if (anyLocalIsPrivate) {
-            return DetectorResult(
-                detectorName = "DnsIntegrity",
-                status = DetectorStatus.CONFIRMED,
-                evidence = "DNS Hijacking confirmed: local resolver returned bogon IP(s) $localIpStrings"
-            )
-        }
-
         if (anyDohIsPrivate) {
             return DetectorResult(
                 detectorName = "DnsIntegrity",
                 status = DetectorStatus.LIKELY,
-                evidence = "DoH returned bogon IP(s) $dohIpStrings — possible DoH interception, not confirmed local hijack"
+                evidence = "DoH returned non-public addresses for $targetDomain; local DNS hijacking could not be confirmed."
+            )
+        }
+
+        if (anyLocalIsPrivate) {
+            return DetectorResult(
+                detectorName = "DnsIntegrity",
+                status = DetectorStatus.CONFIRMED,
+                evidence = "Local DNS returned private addresses $localIpStrings for $targetDomain while both DoH references returned public addresses."
             )
         }
 
@@ -129,52 +143,31 @@ object DnsIntegrityChecker {
         return DetectorResult(
             detectorName = "DnsIntegrity",
             status = DetectorStatus.CLEAR,
-            evidence = "DNS resolution verified authentic for $targetDomain across anycast edge routes (Local: ${localIpStrings.joinToString()}, DoH: ${dohIpStrings.joinToString()})"
+            evidence = "Local and DoH returned different public IPv4 addresses for $targetDomain. Public address differences alone do not establish DNS tampering."
         )
     }
 
-    /**
-     * Queries Cloudflare / Google DoH over HTTPS with strict TLS SNI validation.
-     */
-    private fun queryDoh(domain: String): List<String> {
-        val dohUrls = listOf(
-            "https://1.1.1.1/dns-query?name=$domain&type=A",
-            "https://dns.google/resolve?name=$domain&type=A"
-        )
-
-        for (urlStr in dohUrls) {
-            try {
-                val url = URL(urlStr)
-                val conn = (url.openConnection() as HttpsURLConnection).apply {
-                    connectTimeout = TIMEOUT_MS
-                    readTimeout = TIMEOUT_MS
-                    requestMethod = "GET"
-                    setRequestProperty("Accept", "application/dns-json")
-                    useCaches = false
+    private fun queryDoh(endpoint: okhttp3.HttpUrl, domain: String): List<String> {
+        val url = endpoint.newBuilder().addQueryParameter("name", domain)
+            .addQueryParameter("type", "A").build()
+        val request = Request.Builder().url(url).header("Accept", "application/dns-json").build()
+        return try {
+            dohClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return emptyList()
+                val body = response.body ?: return emptyList()
+                val json = JSONObject(body.string())
+                if (json.optInt("Status", -1) != 0 || json.optBoolean("TC")) return emptyList()
+                val answers = json.optJSONArray("Answer") ?: return emptyList()
+                (0 until answers.length()).mapNotNull { index ->
+                    val answer = answers.optJSONObject(index) ?: return@mapNotNull null
+                    if (answer.optInt("type") != 1) return@mapNotNull null
+                    answer.optString("data").takeIf { parseIpv4(it) != null }
                 }
-
-                if (conn.responseCode == HttpURLConnection.HTTP_OK) {
-                    val body = conn.inputStream.bufferedReader().use(BufferedReader::readText)
-                    val json = JSONObject(body)
-                    val answers = json.optJSONArray("Answer")
-                    if (answers != null && answers.length() > 0) {
-                        val ips = mutableListOf<String>()
-                        for (i in 0 until answers.length()) {
-                            val obj = answers.getJSONObject(i)
-                            // Type 1 is DNS A Record
-                            if (obj.optInt("type") == 1) {
-                                val ip = obj.optString("data", "").trim()
-                                if (ip.isNotEmpty()) ips.add(ip)
-                            }
-                        }
-                        if (ips.isNotEmpty()) return ips
-                    }
-                }
-            } catch (e: Exception) {
-                Log.w(TAG, "DoH probe to $urlStr failed: ${e.message}")
             }
+        } catch (e: Exception) {
+            Log.w(TAG, "DoH request to ${endpoint.host} failed", e)
+            emptyList()
         }
-        return emptyList()
     }
 
     /**
@@ -217,12 +210,18 @@ object DnsIntegrityChecker {
         return false
     }
 
-    private fun isPrivateOrBogonIpString(ipStr: String): Boolean {
-        return try {
-            val addr = InetAddress.getByName(ipStr)
-            isPrivateOrBogon(addr)
-        } catch (_: Exception) {
-            false
+    private fun isPrivateOrBogonIpString(ip: String): Boolean =
+        parseIpv4(ip)?.let { isPrivateOrBogon(it) || isCgnat(it) } ?: true
+
+    private fun parseIpv4(value: String): InetAddress? {
+        val octets = value.split('.')
+        if (octets.size != 4) return null
+        val bytes = ByteArray(4)
+        for ((index, octet) in octets.withIndex()) {
+            val number = octet.toIntOrNull()?.takeIf { it in 0..255 } ?: return null
+            if (octet != number.toString()) return null
+            bytes[index] = number.toByte()
         }
+        return InetAddress.getByAddress(bytes)
     }
 }

@@ -33,6 +33,9 @@ flutter pub get
 ```
 
 ### Step 3: Compile the production Release APK
+
+Copy `android/key.properties.example` to `android/key.properties` and configure the original release keystore. A production build requires these credentials. For the manual GitHub Actions release build, select `production` and configure the repository secrets `NETSHIELD_KEYSTORE_BASE64`, `NETSHIELD_STORE_PASSWORD`, `NETSHIELD_KEY_ALIAS`, `NETSHIELD_KEY_PASSWORD`, and `NETSHIELD_CERT_SHA256`. Use the original release or Play upload certificate fingerprint as appropriate for the distribution channel.
+
 ```bash
 flutter build apk --release
 ```

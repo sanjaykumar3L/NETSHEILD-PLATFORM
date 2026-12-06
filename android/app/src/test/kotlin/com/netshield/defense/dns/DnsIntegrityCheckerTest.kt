@@ -51,18 +51,18 @@ class DnsIntegrityCheckerTest {
     }
 
     @Test
-    fun bothBogonOverlapping_returnsConfirmed() {
+    fun bothBogonOverlapping_returnsLikely() {
         // Both local and DoH return an overlapping private bogon IP (RFC 1918 192.168.1.1)
-        // Must be flagged as CONFIRMED hijacking, NOT falsely cleared by overlap.
+        // A non-public reference cannot confirm local hijacking.
         val localAddresses = listOf(InetAddress.getByName("192.168.1.1"))
         val dohIps = listOf("192.168.1.1")
 
         val result = DnsIntegrityChecker.evaluateDnsResult("cloudflare.com", localAddresses, dohIps)
 
         assertEquals("DnsIntegrity", result.detectorName)
-        assertEquals(DetectorStatus.CONFIRMED, result.status)
+        assertEquals(DetectorStatus.LIKELY, result.status)
         assertNotEquals(DetectorStatus.CLEAR, result.status)
-        assertNotEquals(DetectorStatus.LIKELY, result.status)
+        assertNotEquals(DetectorStatus.CONFIRMED, result.status)
     }
 
     @Test
@@ -78,5 +78,15 @@ class DnsIntegrityCheckerTest {
         assertNotEquals(DetectorStatus.CONFIRMED, result.status)
         assertNotEquals(DetectorStatus.CLEAR, result.status)
     }
+    @Test
+    fun missingSecondResolverCannotVerifyLocalAnswers() {
+        val local = listOf(InetAddress.getByName("192.168.1.1"))
+        val publicAnswers = listOf("104.16.132.229")
+        assertEquals(DetectorStatus.COULD_NOT_RUN,
+            DnsIntegrityChecker.evaluateResolverResponses("cloudflare.com", local, listOf(publicAnswers, emptyList())).status)
+        assertEquals(DetectorStatus.CONFIRMED,
+            DnsIntegrityChecker.evaluateResolverResponses("cloudflare.com", local, listOf(publicAnswers, publicAnswers)).status)
+    }
+
 }
 

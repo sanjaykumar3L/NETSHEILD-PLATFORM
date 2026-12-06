@@ -18,6 +18,15 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
+def allowTestSigning = System.getenv('NETSHIELD_ALLOW_TEST_SIGNING') == 'true'
+def signingValues = [
+    storeFile: System.getenv('NETSHIELD_KEYSTORE_PATH') ?: keystoreProperties.getProperty('storeFile'),
+    storePassword: System.getenv('NETSHIELD_STORE_PASSWORD') ?: keystoreProperties.getProperty('storePassword'),
+    keyAlias: System.getenv('NETSHIELD_KEY_ALIAS') ?: keystoreProperties.getProperty('keyAlias'),
+    keyPassword: System.getenv('NETSHIELD_KEY_PASSWORD') ?: keystoreProperties.getProperty('keyPassword')
+]
+def hasReleaseKey = signingValues.values().every { it } && file(signingValues.storeFile).isFile()
+
 def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
 if (flutterVersionCode == null) {
     flutterVersionCode = '1'
@@ -60,22 +69,21 @@ android {
 
     signingConfigs {
         release {
-            if (keystorePropertiesFile.exists()) {
-                keyAlias keystoreProperties['keyAlias']
-                keyPassword keystoreProperties['keyPassword']
-                storeFile file(keystoreProperties['storeFile'])
-                storePassword keystoreProperties['storePassword']
-                v1SigningEnabled true
-                v2SigningEnabled true
+            if (hasReleaseKey) {
+                keyAlias signingValues.keyAlias
+                keyPassword signingValues.keyPassword
+                storeFile file(signingValues.storeFile)
+                storePassword signingValues.storePassword
+                enableV1Signing = false
+                enableV2Signing = true
                 enableV3Signing = true
-                enableV4Signing = true
             }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
+            signingConfig = allowTestSigning ? signingConfigs.debug : signingConfigs.release
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -89,6 +97,18 @@ android {
     }
 }
 
+def requireReleaseKey = tasks.register('requireNetShieldReleaseKey') {
+    doLast {
+        if (!allowTestSigning && !hasReleaseKey) {
+            throw new GradleException('NetShield release requires the original signing keystore and credentials.')
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == 'preReleaseBuild') dependsOn(requireReleaseKey)
+}
+
 flutter {
     source '../..'
 }
@@ -99,6 +119,7 @@ dependencies {
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3"
     implementation "androidx.core:core-ktx:1.12.0"
     implementation "androidx.work:work-runtime-ktx:2.9.0"
+    implementation "com.squareup.okhttp3:okhttp:4.12.0"
 
     testImplementation "junit:junit:4.13.2"
     testImplementation "org.robolectric:robolectric:4.11.1"

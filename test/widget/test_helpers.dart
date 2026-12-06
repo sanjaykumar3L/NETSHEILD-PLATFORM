@@ -34,10 +34,10 @@ class TestHelpers {
         .setMockMethodCallHandler(channel, (MethodCall call) async {
       switch (call.method) {
         case 'startPortCanary':
-          final port = call.arguments?['port'] ?? 5555;
+          final port = call.arguments?['port'] ?? 0;
           return {
             'status': 'LISTENING',
-            'port': port,
+            'port': port == 0 ? 49152 : port,
             'bindAddress': '0.0.0.0',
           };
 

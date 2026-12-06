@@ -1,5 +1,6 @@
 package com.netshield.defense.canary
 
+import android.os.SystemClock
 import android.util.Log
 import kotlinx.coroutines.*
 import com.netshield.defense.verdict.DetectorResult
@@ -13,7 +14,7 @@ import java.util.concurrent.TimeUnit
 /**
  * PortCanaryServer implements Requirement R1: Inbound Port Canary / Honeypot Trap.
  *
- * Listens on an unprivileged decoy port (default: 5555 for ADB decoy, or 8080)
+ * Listens on an OS-assigned port by default, or on a port selected by the user
  * in a background coroutine on [Dispatchers.IO]. When an incoming scanner/probe
  * connects, [accept] captures the remote IP and ephemeral port, closes the socket
  * immediately without reading or writing (denying payload execution or fingerprinting),
@@ -24,7 +25,9 @@ class PortCanaryServer(
 ) {
     companion object {
         private const val TAG = "PortCanaryServer"
-        const val DEFAULT_PORT = 5555
+        const val DEFAULT_PORT = 0
+        private const val ALERT_COOLDOWN_MS = 60_000L
+        private const val MAX_TRACKED_SOURCES = 512
 
         /**
          * Pure function processing probe address details.
@@ -72,6 +75,7 @@ class PortCanaryServer(
     private var requestedPort = DEFAULT_PORT
     private var bindFailure: String? = null
     private var lastProbe: String? = null
+    private val lastAlertBySource = LinkedHashMap<String, Long>()
 
     @Synchronized
     fun start(port: Int = DEFAULT_PORT): Map<String, Any> {
@@ -149,6 +153,14 @@ class PortCanaryServer(
             synchronized(stateLock) {
                 if (serverSocket !== listener) return@handleIncomingProbeAddress
                 lastProbe = "Connection from $remoteIp to port ${listener.localPort} at ${java.util.Date(payload.getValue("timestamp") as Long)}."
+                val now = SystemClock.elapsedRealtime()
+                val previous = lastAlertBySource[remoteIp]
+                if (previous != null && now - previous < ALERT_COOLDOWN_MS) return@handleIncomingProbeAddress
+                lastAlertBySource.remove(remoteIp)
+                if (lastAlertBySource.size >= MAX_TRACKED_SOURCES) {
+                    lastAlertBySource.remove(lastAlertBySource.keys.first())
+                }
+                lastAlertBySource[remoteIp] = now
             }
             onThreatDetected(payload)
         }
@@ -167,6 +179,7 @@ class PortCanaryServer(
             workerJob = null
             bindFailure = null
             lastProbe = null
+            lastAlertBySource.clear()
         }
         return getStatus()
     }

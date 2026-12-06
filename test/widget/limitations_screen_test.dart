@@ -29,7 +29,7 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(const LimitationsScreen()));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('port 5555'), findsOneWidget);
+      expect(find.textContaining('Automatic mode assigns'), findsOneWidget);
     });
 
     testWidgets('LimitationsScreen shows NetworkBaselineManager persistence limitation', (tester) async {

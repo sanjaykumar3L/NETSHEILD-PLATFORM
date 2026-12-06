@@ -217,7 +217,7 @@ class ThreatCenterProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Initiates emergency user-confirmed disconnection from hostile Wi-Fi network.
+  /// Opens Android Wi-Fi settings for manual disconnection.
   Future<Map<String, dynamic>> emergencyDisconnectWifi() async {
     final report = await _platformChannels.emergencyDisconnectWifi();
     notifyListeners();

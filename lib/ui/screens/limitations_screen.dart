@@ -46,7 +46,7 @@ class LimitationsScreen extends StatelessWidget {
           _buildLimitationCard(
             title: 'Canary Probe Target Scope (Finding R1 / M14)',
             description:
-                'PortCanary only detects an attacker who specifically targets and transmits inbound TCP SYN packets to this device’s listening decoy ports (5555 or 8080). Passive subnet packet sniffing or lateral movement between third-party peers bypasses honeypot traps.',
+                'PortCanary only detects an attacker who specifically targets and transmits inbound TCP SYN packets to this device’s selected listening port. Passive subnet packet sniffing or lateral movement between third-party peers bypasses honeypot traps.',
           ),
           const SizedBox(height: 12),
           _buildLimitationCard(
@@ -94,7 +94,7 @@ class LimitationsScreen extends StatelessWidget {
           _buildLimitationCard(
             title: 'Port Canary Port Availability (Finding R1)',
             description:
-                'Port Canary requires TCP port 5555 or 8080 to be free. If either port is already bound (e.g. wireless ADB is active), the canary listener cannot start and reports STOPPED. NetShield does not automatically fall back to a different port. Disable wireless debugging or other port bindings for canary protection to function.',
+                'Automatic mode assigns an available TCP port. If a manually selected port is in use, the canary reports a bind error. Choose Automatic or select another port.',
           ),
           const SizedBox(height: 12),
           _buildLimitationCard(

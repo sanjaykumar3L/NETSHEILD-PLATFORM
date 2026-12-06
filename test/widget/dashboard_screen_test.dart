@@ -44,7 +44,7 @@ void main() {
       expect(find.text('NetShield'), findsOneWidget);
       expect(find.text('Unable to assess'), findsOneWidget);
       expect(find.text('SECURITY CHECKS'), findsOneWidget);
-      expect(find.text('DISCONNECT FROM WI-FI'), findsNothing);
+      expect(find.text('OPEN WI-FI SETTINGS'), findsNothing);
     });
 
     testWidgets('renders all 6 mapped detector rows per §3.3', (tester) async {
@@ -109,7 +109,7 @@ void main() {
 
       // Initial posture
       expect(find.text('Unable to assess'), findsOneWidget);
-      expect(find.text('DISCONNECT FROM WI-FI'), findsNothing);
+      expect(find.text('OPEN WI-FI SETTINGS'), findsNothing);
 
       // Ingest critical breach
       threatCenter.recordThreatEvent(criticalThreat);
@@ -118,7 +118,7 @@ void main() {
       // Verdict transitions to UNSAFE
       expect(find.text('Unable to assess'), findsNothing);
       expect(find.text('Active Threat Identified'), findsOneWidget);
-      expect(find.text('DISCONNECT FROM WI-FI'), findsOneWidget);
+      expect(find.text('OPEN WI-FI SETTINGS'), findsOneWidget);
     });
 
     testWidgets('Canary probe alone transitions to CAUTION (not UNSAFE) and does not show disconnect button', (tester) async {
@@ -149,7 +149,7 @@ void main() {
       // Directive Section 1 & 4 Rule: PortCanary must NEVER independently drive to UNSAFE
       expect(find.text('Active Threat Identified'), findsNothing);
       expect(find.text('Caution: network anomaly detected'), findsOneWidget);
-      expect(find.text('DISCONNECT FROM WI-FI'), findsNothing);
+      expect(find.text('OPEN WI-FI SETTINGS'), findsNothing);
     });
 
     testWidgets('Deauth anomaly alone transitions to CAUTION (not UNSAFE) and does not show disconnect button', (tester) async {
@@ -180,7 +180,7 @@ void main() {
       // Directive Section 1 & 4 Rule: WifiDeauth never drives to UNSAFE
       expect(find.text('Active Threat Identified'), findsNothing);
       expect(find.text('Caution: network anomaly detected'), findsOneWidget);
-      expect(find.text('DISCONNECT FROM WI-FI'), findsNothing);
+      expect(find.text('OPEN WI-FI SETTINGS'), findsNothing);
     });
 
     testWidgets('DETECTOR_SWEEP_COMPLETED updates detector results without polluting threat feed', (tester) async {
