@@ -1,5 +1,25 @@
 # NetShield engineering checkpoint
 
+## Release signing • Step 1 • 2026-12-07
+
+Baseline 8b3c523. Package com.netshield.defense, version 4.0.2+6, min SDK 26, target and compile SDK 36. The previous route-tested APK was signed by Android Debug. Release builds previously fell back to that identity whenever android/key.properties was absent.
+
+[Source 2391060](https://github.com/sanjaykumar3L/NETSHEILD-PLATFORM/commit/239106022bfa8015ff54544cd1f5c5e5d012916d) requires a separate release identity and retains resource shrinking and minification. [Build 47747883438](https://github.com/sanjaykumar3L/NETSHEILD-PLATFORM/actions/runs/47747883438) passed the selected Flutter tests, APK/AAB build and signing rehearsal, and Android debug unit tests. CI uses a temporary non-production key. Never distribute its staging artifacts as releases. The separately signed Step 1 outputs were checked against the release certificate. APK v2 and v3 passed and strict bundle verification passed against the expected keystore alias. All non-META-INF entries matched the corresponding build before signing.
+
+| Item | SHA-256 |
+|---|---|
+| Release certificate | 4520f67c1005c4b58ca725b34e014b36ec837131a14a7801713c584641b5fd0d |
+| NetShield-4.0.2-step1.apk | 9fdbbea3eff6d8280acf433f06dbfa02735924f1b8eb706591cacde752803490 |
+| NetShield-4.0.2-step1.aab | e88a1446a751a946236797559b33264472e7bc0955f29f178e34a335e720ef68 |
+
+Before distribution, confirm offline key recovery and preservation of the existing device's evidence. Android will reject an in-place upgrade over the prior debug signer. The new signature does not establish operational reliability, manufacturer approval or Play acceptance. See [Android signing guidance](https://developer.android.com/studio/publish/app-signing) reviewed 2026-12-07.
+
+To reproduce from a trusted checkout with the private release files restored under android/, use Flutter 3.47.7, JDK 17 and the Android toolchain in the workflow. Run `flutter pub get`, `flutter build apk --release` and `flutter build appbundle --release`. Check the fingerprint against this record. Never commit key material. To roll back build configuration use a separate checkout of the baseline for investigation only. Preserve the release identity.
+
+Next code checkpoint is the GuardService startup audit (Step 2). No changes to app runtime or new device evidence in Step 1. The earlier firewall test below remains open.
+
+## Earlier firewall checkpoint
+
 Reviewed 2026-12-06. The installed-app screenshot and reported two-phone observations come from the user's test session. Device model, OS build and the specific binary used for those screenshots were not independently identified. This record changes no app code.
 
 ## Product and current state
