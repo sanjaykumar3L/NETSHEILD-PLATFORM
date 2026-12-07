@@ -24,13 +24,33 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0' 'ndk;28.2.13676358'
       - run: flutter pub get
       - run: flutter test test/widget/dashboard_screen_test.dart test/widget/network_scanner_screen_test.dart
-      - run: flutter build apk --release
-      - name: Verify APK signature
-        run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose build/app/outputs/flutter-apk/app-release.apk'
+      - name: Exercise release signing with an isolated temporary CI key
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export PASS="$(openssl rand -hex 32)"
+          echo "::add-mask::$PASS"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/ci.p12" -storetype PKCS12 -storepass:env PASS -alias ci-check -keyalg RSA -keysize 3072 -validity 7 -dname 'CN=NetShield CI Signing Check'
+          printf 'storeFile=%s/ci.p12\nstorePassword=%s\nkeyPassword=%s\nkeyAlias=ci-check\n' "$RUNNER_TEMP" "$PASS" "$PASS" > android/key.properties
+          trap 'rm -f android/key.properties "$RUNNER_TEMP/ci.p12"' EXIT
+          flutter build apk --release
+          mkdir -p staging
+          cp build/app/outputs/flutter-apk/app-release.apk staging/ci.apk
+          flutter build appbundle --release
+          cp build/app/outputs/bundle/release/*.aab staging/ci.aab
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/apksigner" verify --print-certs staging/ci.apk | tee cert.txt
+          grep -F 'CN=NetShield CI Signing Check' cert.txt
+          jarsigner -verify staging/ci.aab | grep 'jar verified'
+          keytool -printcert -jarfile staging/ci.aab | grep -F 'CN=NetShield CI Signing Check'
+          cp "$BT/lib/apksigner.jar" staging/
+          sha256sum staging/*
       - uses: actions/upload-artifact@v4
         with:
-          name: NetShield-4.0.2-test-APK
+          name: NetShield-4.0.2-signing-check
+          retention-days: 3
           if-no-files-found: error
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: staging/
       - run: ./gradlew :app:testDebugUnitTest
         working-directory: android

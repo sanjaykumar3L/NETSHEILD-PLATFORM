@@ -1,14 +1,14 @@
 # Flutter Engine & Plugins
--keep class io.flutter.app.** { *; }
--keep class io.flutter.plugin.** { *; }
--keep class io.flutter.util.** { *; }
--keep class io.flutter.embedding.** { *; }
+-keep class io.flutter.** { *; }
+-keep class * implements io.flutter.embedding.engine.plugins.FlutterPlugin { *; }
+-keep class * implements io.flutter.plugin.common.MethodChannel$MethodCallHandler { *; }
+-keep class * implements io.flutter.plugin.common.EventChannel$StreamHandler { *; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 
 # Native Application Crypto & Channels
 -keep class com.netshield.defense.** { *; }
 -keep class com.netshield.defense.crypto.** { *; }
--keep class com.netshield.defense.channels.** { *; }
+-keep class com.netshield.defense.persistence.** { *; }
 
 # Java/Android KeyStore & Cryptographic Providers
 -keepclassmembers class * extends java.security.KeyStore { *; }

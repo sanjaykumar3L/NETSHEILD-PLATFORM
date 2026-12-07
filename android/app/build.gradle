@@ -1,3 +1,6 @@
+import java.security.KeyStore
+import java.util.Locale
+
 plugins {
     id "com.android.application"
     id "kotlin-android"
@@ -15,7 +18,7 @@ if (localPropertiesFile.exists()) {
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file('key.properties')
 if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
 }
 
 def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
@@ -63,7 +66,7 @@ android {
             if (keystorePropertiesFile.exists()) {
                 keyAlias keystoreProperties['keyAlias']
                 keyPassword keystoreProperties['keyPassword']
-                storeFile file(keystoreProperties['storeFile'])
+                storeFile rootProject.file(keystoreProperties.getProperty('storeFile', 'missing-release-key'))
                 storePassword keystoreProperties['storePassword']
                 v1SigningEnabled true
                 v2SigningEnabled true
@@ -75,7 +78,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
+            signingConfig = signingConfigs.release
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -105,4 +108,26 @@ dependencies {
     testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3"
     testImplementation "androidx.test:core:1.5.0"
     testImplementation "androidx.test.ext:junit:1.1.5"
+}
+
+def checkReleaseKey = tasks.register("checkReleaseKey") {
+    doLast {
+        def fields = ['storePassword', 'keyPassword', 'keyAlias', 'storeFile']
+        if (fields.any { !keystoreProperties.getProperty(it)?.trim() }) {
+            throw new GradleException("Release signing requires a complete android/key.properties")
+        }
+        def keyFile = rootProject.file(keystoreProperties['storeFile'])
+        def alias = keystoreProperties['keyAlias']
+        def store = KeyStore.getInstance(keyFile, keystoreProperties['storePassword'].toCharArray())
+        def cert = store.getCertificate(alias)
+        if (!store.isKeyEntry(alias) || cert == null ||
+            alias.equalsIgnoreCase('androiddebugkey') ||
+            cert.subjectX500Principal.name.toLowerCase(Locale.ROOT).contains('cn=android debug')) {
+            throw new GradleException("A non-debug release signing key is required")
+        }
+        cert.checkValidity()
+    }
+}
+tasks.matching { it.name == 'preReleaseBuild' || it.name == 'validateSigningRelease' }.configureEach {
+    dependsOn(checkReleaseKey)
 }

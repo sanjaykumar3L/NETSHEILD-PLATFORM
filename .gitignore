@@ -7,3 +7,12 @@ __pycache__/
 *.pyc
 .backup_baseline/
 .agents/
+
+# Local signing material and release outputs
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.aab
+local.properties
